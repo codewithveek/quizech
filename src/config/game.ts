@@ -1,8 +1,6 @@
 import type { CategorySlug, Difficulty, SessionMode } from "../types";
-import { env } from "./env";
 
 export const SESSION_BATCH_SIZE = 10;
-export const SESSION_TTL_SECONDS = env.SESSION_TTL_MINUTES * 60;
 
 export const MODE_TIME_LIMITS: Record<SessionMode, number> = {
   category: 12,

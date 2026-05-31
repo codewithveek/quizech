@@ -1,3 +1,5 @@
+/** @jsxImportSource hono/jsx */
+
 import {
   CATEGORY_OPTIONS,
   GAME_MODE_LABELS,

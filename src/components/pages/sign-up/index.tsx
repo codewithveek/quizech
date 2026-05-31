@@ -1,3 +1,5 @@
+/** @jsxImportSource hono/jsx */
+
 import type { AuthenticatedUser } from "../../../types";
 import { PageLayout } from "../layout";
 

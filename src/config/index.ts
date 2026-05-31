@@ -6,5 +6,5 @@ export {
   GAME_MODE_LABELS,
   MODE_TIME_LIMITS,
   SESSION_BATCH_SIZE,
-  SESSION_TTL_SECONDS,
 } from "./game";
+export { SESSION_TTL_SECONDS } from "./session";

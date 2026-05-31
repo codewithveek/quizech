@@ -1,6 +1,6 @@
 import { Redis } from "@upstash/redis";
-import { SESSION_TTL_SECONDS } from "../../config/game";
 import { env } from "../../config/env";
+import { SESSION_TTL_SECONDS } from "../../config/session";
 import type {
   CachedSessionMeta,
   GeneratedQuestion,
