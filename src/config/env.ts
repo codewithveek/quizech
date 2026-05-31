@@ -28,7 +28,8 @@ const envSchema = z.object({
   BETTER_AUTH_SECRET: z.string().min(1).optional(),
   GOOGLE_CLIENT_ID: z.string().min(1).optional(),
   GOOGLE_CLIENT_SECRET: z.string().min(1).optional(),
-  AI_PROVIDER: z.enum(["claude", "openai"]).default("claude"),
+  AI_PROVIDER: z.enum(["openrouter", "claude", "openai"]).default("openrouter"),
+  OPENROUTER_API_KEY: z.string().min(1).optional(),
   ANTHROPIC_API_KEY: z.string().min(1).optional(),
   OPENAI_API_KEY: z.string().min(1).optional(),
   UPSTASH_REDIS_REST_URL: z.url().optional(),
@@ -71,6 +72,7 @@ export const env = {
     parsedEnv.data.BETTER_AUTH_SECRET &&
       parsedEnv.data.BETTER_AUTH_SECRET.length >= 32
   ),
+  isOpenRouterConfigured: Boolean(parsedEnv.data.OPENROUTER_API_KEY),
   isAnthropicConfigured: Boolean(parsedEnv.data.ANTHROPIC_API_KEY),
   isOpenAIConfigured: Boolean(parsedEnv.data.OPENAI_API_KEY),
 } as const;

@@ -19,7 +19,10 @@ app.get("/", (c) =>
       authSecretStrong: env.isBetterAuthSecretStrong,
       redisConfigured: env.isRedisConfigured,
       databaseConfigured: env.isDatabaseConfigured,
-      aiConfigured: env.isAnthropicConfigured || env.isOpenAIConfigured,
+      aiConfigured:
+        env.isOpenRouterConfigured ||
+        env.isAnthropicConfigured ||
+        env.isOpenAIConfigured,
       envFilesLoaded: env.loadedEnvFiles,
     })
   )

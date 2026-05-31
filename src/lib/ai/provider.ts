@@ -1,12 +1,10 @@
 import { anthropic } from "@ai-sdk/anthropic";
 import { openai } from "@ai-sdk/openai";
+import { createOpenRouter } from "@openrouter/ai-sdk-provider";
 import { generateText, Output } from "ai";
 import { randomUUID } from "node:crypto";
 import { z } from "zod";
-import {
-  DIFFICULTY_DISTRIBUTION,
-  SESSION_BATCH_SIZE,
-} from "../../config/game";
+import { DIFFICULTY_DISTRIBUTION, SESSION_BATCH_SIZE } from "../../config/game";
 import { env } from "../../config/env";
 import { BadRequestError, ServiceUnavailableError } from "../errors";
 import type {
@@ -14,6 +12,10 @@ import type {
   QuestionPromptResult,
   SessionStartInput,
 } from "../../types";
+
+const openrouter = createOpenRouter({
+  apiKey: env.OPENROUTER_API_KEY,
+});
 
 const questionSchema = z.object({
   question: z.string().min(1),
@@ -128,12 +130,20 @@ function normalizeBatch(
 }
 
 function getQuestionModel() {
+  if (env.AI_PROVIDER === "openrouter" && env.isOpenRouterConfigured) {
+    return openrouter("@preset/quizy");
+  }
+
   if (env.AI_PROVIDER === "claude" && env.isAnthropicConfigured) {
     return anthropic("claude-sonnet-4-20250514");
   }
 
   if (env.AI_PROVIDER === "openai" && env.isOpenAIConfigured) {
     return openai("gpt-4o");
+  }
+
+  if (env.isOpenRouterConfigured) {
+    return openrouter("@preset/quizy");
   }
 
   if (env.isAnthropicConfigured) {
@@ -145,13 +155,25 @@ function getQuestionModel() {
   }
 
   throw new ServiceUnavailableError(
-    "No AI provider is configured. Set ANTHROPIC_API_KEY or OPENAI_API_KEY."
+    "No AI provider is configured. Set OPENROUTER_API_KEY, ANTHROPIC_API_KEY, or OPENAI_API_KEY."
   );
 }
 
 function getHintModel() {
+  if (env.AI_PROVIDER === "openrouter" && env.isOpenRouterConfigured) {
+    return openrouter("@preset/quizy-mini");
+  }
+
   if (env.AI_PROVIDER === "claude" && env.isAnthropicConfigured) {
     return anthropic("claude-sonnet-4-20250514");
+  }
+
+  if (env.AI_PROVIDER === "openai" && env.isOpenAIConfigured) {
+    return openai("gpt-4o-mini");
+  }
+
+  if (env.isOpenRouterConfigured) {
+    return openrouter("@preset/quizy-mini");
   }
 
   if (env.isOpenAIConfigured) {
@@ -163,7 +185,7 @@ function getHintModel() {
   }
 
   throw new ServiceUnavailableError(
-    "No AI provider is configured. Set ANTHROPIC_API_KEY or OPENAI_API_KEY."
+    "No AI provider is configured. Set OPENROUTER_API_KEY, ANTHROPIC_API_KEY, or OPENAI_API_KEY."
   );
 }
 

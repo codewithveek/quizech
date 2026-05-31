@@ -91,7 +91,7 @@ export function HomePage(props: HomePageProps) {
           props.aiConfigured,
           props.aiConfigured
             ? "Question batches and hint generation are available."
-            : "Set ANTHROPIC_API_KEY or OPENAI_API_KEY to enable live question generation."
+            : "Set OPENROUTER_API_KEY, ANTHROPIC_API_KEY, or OPENAI_API_KEY to enable live question generation."
         )}
         {renderStatusCard(
           "Redis Session Cache",
