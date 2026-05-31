@@ -1,4 +1,22 @@
+import { existsSync } from "node:fs";
+import { basename, relative, resolve } from "node:path";
+import dotenv from "dotenv";
 import { z } from "zod";
+
+const envFileCandidates = [
+  resolve(process.cwd(), ".env"),
+  resolve(process.cwd(), "src/.env"),
+];
+const loadedEnvFiles = envFileCandidates.flatMap((envFilePath) => {
+  if (!existsSync(envFilePath)) {
+    return [];
+  }
+
+  dotenv.config({ path: envFilePath, override: true });
+
+  const relativePath = relative(process.cwd(), envFilePath);
+  return [relativePath.length > 0 ? relativePath : basename(envFilePath)];
+});
 
 const envSchema = z.object({
   NODE_ENV: z
@@ -7,7 +25,7 @@ const envSchema = z.object({
   PORT: z.coerce.number().int().positive().default(3800),
   APP_URL: z.url().default("http://localhost:3800"),
   BETTER_AUTH_URL: z.url().optional(),
-  BETTER_AUTH_SECRET: z.string().min(32).optional(),
+  BETTER_AUTH_SECRET: z.string().min(1).optional(),
   GOOGLE_CLIENT_ID: z.string().min(1).optional(),
   GOOGLE_CLIENT_SECRET: z.string().min(1).optional(),
   AI_PROVIDER: z.enum(["claude", "openai"]).default("claude"),
@@ -36,6 +54,7 @@ if (!parsedEnv.success) {
 
 export const env = {
   ...parsedEnv.data,
+  loadedEnvFiles,
   BETTER_AUTH_URL: parsedEnv.data.BETTER_AUTH_URL ?? parsedEnv.data.APP_URL,
   isDatabaseConfigured: Boolean(parsedEnv.data.DATABASE_URL),
   isRedisConfigured: Boolean(
@@ -47,6 +66,10 @@ export const env = {
       parsedEnv.data.GOOGLE_CLIENT_ID &&
       parsedEnv.data.GOOGLE_CLIENT_SECRET &&
       parsedEnv.data.DATABASE_URL
+  ),
+  isBetterAuthSecretStrong: Boolean(
+    parsedEnv.data.BETTER_AUTH_SECRET &&
+      parsedEnv.data.BETTER_AUTH_SECRET.length >= 32
   ),
   isAnthropicConfigured: Boolean(parsedEnv.data.ANTHROPIC_API_KEY),
   isOpenAIConfigured: Boolean(parsedEnv.data.OPENAI_API_KEY),

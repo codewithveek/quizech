@@ -9,9 +9,11 @@ import { PageLayout } from "./layout";
 interface HomePageProps {
   user: AuthenticatedUser | null;
   authConfigured: boolean;
+  authSecretStrong: boolean;
   redisConfigured: boolean;
   databaseConfigured: boolean;
   aiConfigured: boolean;
+  envFilesLoaded: readonly string[];
 }
 
 function renderStatusCard(title: string, enabled: boolean, detail: string) {
@@ -28,6 +30,11 @@ function renderStatusCard(title: string, enabled: boolean, detail: string) {
 }
 
 export function HomePage(props: HomePageProps) {
+  const envFilesLabel =
+    props.envFilesLoaded.length > 0
+      ? props.envFilesLoaded.join(" • ")
+      : "No .env file detected yet";
+
   return (
     <PageLayout
       title="QuizSpin"
@@ -104,9 +111,70 @@ export function HomePage(props: HomePageProps) {
           "Google Sign-In",
           props.authConfigured,
           props.authConfigured
-            ? "Better Auth can manage Google sessions and leaderboard claims."
+            ? props.authSecretStrong
+              ? "Better Auth can manage Google sessions and leaderboard claims."
+              : "Auth variables exist, but the Better Auth secret is still weaker than the recommended 32 characters for production."
             : "Set BETTER_AUTH_SECRET, GOOGLE_CLIENT_ID, and GOOGLE_CLIENT_SECRET to activate OAuth."
         )}
+      </section>
+
+      <section class="playground-shell">
+        <div class="copy-card">
+          <div class="feature-kicker">Interactive session sandbox</div>
+          <strong>Server-rendered shell, client-side gameplay controls.</strong>
+          <p class="muted">
+            This section is hydrated by <strong>hono/jsx/dom</strong> so you can
+            start a session, fetch questions, answer them, and use the lifeline
+            without a full page navigation.
+          </p>
+          <form class="playground-form" id="session-playground-form">
+            <div class="playground-field">
+              <label htmlFor="mode">Mode</label>
+              <select id="mode" name="mode" defaultValue="category">
+                {Object.entries(GAME_MODE_LABELS).map(([value, label]) => (
+                  <option value={value}>{label}</option>
+                ))}
+              </select>
+            </div>
+            <div class="playground-inline">
+              <div class="playground-field" id="category-field">
+                <label htmlFor="category">Category</label>
+                <select id="category" name="category" defaultValue="nigeria">
+                  {CATEGORY_OPTIONS.map((option) => (
+                    <option value={option.slug}>{option.label}</option>
+                  ))}
+                </select>
+              </div>
+              <div class="playground-field" id="alphabet-field" hidden>
+                <label htmlFor="alphabetLetter">Alphabet Letter</label>
+                <input
+                  id="alphabetLetter"
+                  name="alphabetLetter"
+                  maxLength={1}
+                  placeholder="H"
+                />
+              </div>
+            </div>
+            <button class="cta cta-primary" type="submit">
+              Start a live session
+            </button>
+          </form>
+          <p class="playground-note">
+            Env files currently detected: <strong>{envFilesLabel}</strong>. If
+            you change env values, restart the dev server because runtime config
+            is parsed at process start.
+          </p>
+        </div>
+        <div class="copy-card playground-output" id="session-playground-output">
+          <div class="playground-status">
+            <div class="feature-kicker">Ready state</div>
+            <strong>Choose a mode and start a session.</strong>
+            <p class="muted">
+              The sandbox will call the live Hono session API and render
+              question state client-side.
+            </p>
+          </div>
+        </div>
       </section>
 
       <section style="margin-top: 28px;" class="feature-grid">
@@ -144,6 +212,7 @@ export function HomePage(props: HomePageProps) {
           </p>
         </div>
       </section>
+      <script type="module" src="/assets/home-client.js"></script>
     </PageLayout>
   );
 }

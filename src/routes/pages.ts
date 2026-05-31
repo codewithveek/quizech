@@ -16,9 +16,11 @@ app.get("/", (c) =>
     HomePage({
       user: c.get("user"),
       authConfigured: env.isGoogleAuthConfigured,
+      authSecretStrong: env.isBetterAuthSecretStrong,
       redisConfigured: env.isRedisConfigured,
       databaseConfigured: env.isDatabaseConfigured,
       aiConfigured: env.isAnthropicConfigured || env.isOpenAIConfigured,
+      envFilesLoaded: env.loadedEnvFiles,
     })
   )
 );
