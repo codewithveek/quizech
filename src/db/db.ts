@@ -14,7 +14,10 @@ export function getDb(): Database | null {
   }
 
   if (!poolInstance) {
-    poolInstance = mysql.createPool(env.DATABASE_URL);
+    poolInstance = mysql.createPool({
+      uri: env.DATABASE_URL,
+      ssl: { rejectUnauthorized: true },
+    });
   }
 
   if (!dbInstance) {

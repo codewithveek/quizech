@@ -6,6 +6,7 @@ import { cn } from "@/lib/utils";
 
 const navigation = [
   { href: "/", label: "Home" },
+  { href: "/quiz", label: "Play" },
   { href: "/leaderboard", label: "Leaderboard" },
   { href: "/profile/settings", label: "Profile" },
 ];
@@ -48,7 +49,7 @@ export function SiteShell({ children, currentPath, user }: SiteShellProps) {
                 QuizSpin
               </strong>
               <span className="block text-sm text-muted-foreground">
-                App Router front end, Hono still owns the game engine.
+                Next.js frontend with Hono API.
               </span>
             </span>
           </Link>
@@ -90,7 +91,7 @@ export function SiteShell({ children, currentPath, user }: SiteShellProps) {
               </Link>
             ) : (
               <Button asChild variant="secondary" size="sm">
-                <Link href="/sign-in">Claim a name</Link>
+                <Link href="/sign-in">Sign in</Link>
               </Button>
             )}
           </div>
@@ -104,12 +105,12 @@ export function SiteShell({ children, currentPath, user }: SiteShellProps) {
       <footer className="mx-auto mt-12 flex w-[min(1200px,calc(100%-2rem))] flex-col gap-4 rounded-[1.75rem] border border-white/6 bg-black/10 px-6 py-5 text-sm text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-center gap-2">
           <Trophy className="h-4 w-4 text-secondary" />
-          <span>Designed like a quiz floor, not a settings dashboard.</span>
+          <span>Real-time quiz sessions and ranked scores.</span>
         </div>
         <div className="flex items-center gap-2">
           <UserRound className="h-4 w-4 text-primary" />
           <span>
-            Guest play stays first. Identity only steps in when it matters.
+            Guest mode available. Sign in to persist leaderboard runs.
           </span>
         </div>
       </footer>

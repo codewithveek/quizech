@@ -16,21 +16,19 @@ export default async function SignUpPage() {
     <SiteShell currentPath="/sign-up" user={session?.user ?? null}>
       <section className="grid gap-6 xl:grid-cols-[1.05fr_0.95fr]">
         <div className="frame-panel px-6 py-8 sm:px-8">
-          <Badge variant="outline">Low-friction onboarding</Badge>
+          <Badge variant="outline">Create account</Badge>
           <h1 className="display-copy mt-5 max-w-4xl text-4xl sm:text-5xl">
-            There is still no heavy signup ceremony between the player and the
-            quiz.
+            Create a player identity.
           </h1>
           <p className="mt-4 max-w-2xl text-base leading-8 text-muted-foreground">
-            The point is to get someone into a round quickly, then let identity
-            arrive with purpose. Signup belongs after delight, not before it.
+            Use Google sign-in to persist your profile and leaderboard entries.
           </p>
           <div className="mt-6 flex flex-wrap gap-3">
             <Button asChild size="lg">
-              <Link href="/">Start playing</Link>
+              <Link href="/quiz">Start playing</Link>
             </Button>
             <Button asChild size="lg" variant="outline">
-              <Link href="/sign-in">Open sign-in</Link>
+              <Link href="/sign-in">Sign in</Link>
             </Button>
           </div>
         </div>
@@ -39,13 +37,13 @@ export default async function SignUpPage() {
           <div className="section-kicker">Current access</div>
           <h2 className="mt-3 font-heading text-3xl text-white">
             {flags.authConfigured
-              ? "Identity is available without turning the page into a form wall."
-              : "The guest-first flow is still the whole product right now."}
+              ? "Google auth is available."
+              : "Auth provider is not configured."}
           </h2>
           <p className="mt-3 text-sm leading-7 text-muted-foreground">
             {flags.authConfigured
-              ? "When you do want a persistent identity, Google sign-in is the cleanest possible bridge into the profile side."
-              : "You can still play the live round loop without an account while auth stays offline."}
+              ? "Create an identity now or continue as guest."
+              : "Add auth configuration to enable account creation."}
           </p>
 
           {flags.authConfigured ? (
@@ -55,7 +53,7 @@ export default async function SignUpPage() {
                 label={
                   session
                     ? "Continue with Google"
-                    : "Create identity with Google"
+                    : "Create account with Google"
                 }
               />
             </div>

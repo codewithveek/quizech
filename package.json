@@ -18,7 +18,7 @@
     "api:build": "tsup --config tsup.config.ts",
     "api:start": "node dist/index.js",
     "db:generate": "drizzle-kit generate",
-    "db:push": "drizzle-kit push:mysql",
+    "db:migrate": "drizzle-kit migrate",
     "db:pull": "drizzle-kit introspect"
   },
   "dependencies": {

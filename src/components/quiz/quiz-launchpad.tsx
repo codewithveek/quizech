@@ -278,11 +278,10 @@ export function QuizLaunchpad({ isSignedIn }: QuizLaunchpadProps) {
       <section className="frame-panel px-5 py-6 sm:px-6">
         <div className="section-kicker">Launchpad</div>
         <h3 className="mt-3 font-heading text-3xl leading-tight text-white">
-          Build the round in one move.
+          Configure and start.
         </h3>
         <p className="mt-3 text-sm leading-7 text-muted-foreground">
-          Start with mode first. Category and speed pick the battleground,
-          alphabet hands you one letter to survive, random removes the comfort.
+          Choose mode and optional filters, then start a session.
         </p>
 
         <form className="mt-6 grid gap-5" onSubmit={handleStart}>
@@ -365,14 +364,14 @@ export function QuizLaunchpad({ isSignedIn }: QuizLaunchpadProps) {
             <div>
               <div className="section-kicker">Wrap-up</div>
               <h3 className="mt-3 font-heading text-3xl text-white">
-                That run is closed.
+                Session complete.
               </h3>
               <p className="mt-3 max-w-2xl text-sm leading-7 text-muted-foreground">
                 {state.completion.savedToLeaderboard
                   ? `Leaderboard rank: ${
                       state.completion.leaderboardRank ?? "pending"
                     }.`
-                  : "This finish stayed unclaimed. Sign in later if the score deserves a permanent name."}
+                  : "Result not persisted because the session was unclaimed."}
               </p>
             </div>
             <div className="grid gap-3 sm:grid-cols-2">
@@ -490,26 +489,25 @@ export function QuizLaunchpad({ isSignedIn }: QuizLaunchpadProps) {
             <div>
               <div className="section-kicker">Round panel</div>
               <h3 className="mt-3 font-heading text-3xl leading-tight text-white">
-                Choose a mode, then let the board flip.
+                Waiting for session start.
               </h3>
               <p className="mt-3 max-w-2xl text-sm leading-7 text-muted-foreground">
-                Your first question, score, hint state, and completion summary
-                all stay here so the page never breaks the rhythm of the run.
+                Question details and score updates will appear here.
               </p>
             </div>
             <div className="grid gap-3 sm:grid-cols-3">
               <div className="rounded-[1.35rem] border border-white/8 bg-black/15 px-4 py-4">
-                <div className="section-kicker">Pressure</div>
-                <strong className="mt-2 block text-white">Fast room</strong>
+                <div className="section-kicker">Timer</div>
+                <strong className="mt-2 block text-white">Per question</strong>
               </div>
               <div className="rounded-[1.35rem] border border-white/8 bg-black/15 px-4 py-4">
                 <div className="section-kicker">Support</div>
                 <strong className="mt-2 block text-white">One lifeline</strong>
               </div>
               <div className="rounded-[1.35rem] border border-white/8 bg-black/15 px-4 py-4">
-                <div className="section-kicker">Reward</div>
+                <div className="section-kicker">Persistence</div>
                 <strong className="mt-2 block text-white">
-                  {isSignedIn ? "Leaderboard run" : "Claim later"}
+                  {isSignedIn ? "Saved run" : "Guest run"}
                 </strong>
               </div>
             </div>

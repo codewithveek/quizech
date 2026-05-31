@@ -35,16 +35,27 @@ export async function apiFetch<T>(path: string, init: RequestInit = {}) {
     requestHeaders.set("x-forwarded-proto", forwardedProto);
   }
 
-  const response = await fetch(
-    `${trimTrailingSlash(
-      process.env.HONO_API_ORIGIN ?? defaultApiOrigin
-    )}${path}`,
-    {
-      ...init,
-      headers: requestHeaders,
-      cache: init.cache ?? "no-store",
-    }
-  );
+  let response: Response;
+
+  try {
+    response = await fetch(
+      `${trimTrailingSlash(
+        process.env.HONO_API_ORIGIN ?? defaultApiOrigin
+      )}${path}`,
+      {
+        ...init,
+        headers: requestHeaders,
+        cache: init.cache ?? "no-store",
+      }
+    );
+  } catch (error) {
+    const message =
+      error instanceof Error
+        ? `Unable to reach API service: ${error.message}`
+        : "Unable to reach API service.";
+
+    throw new ApiRequestError(message, 503);
+  }
 
   const contentType = response.headers.get("content-type") ?? "";
   const payload = contentType.includes("application/json")

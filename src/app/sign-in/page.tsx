@@ -16,23 +16,22 @@ export default async function SignInPage() {
     <SiteShell currentPath="/sign-in" user={session?.user ?? null}>
       <section className="grid gap-6 xl:grid-cols-[1.05fr_0.95fr]">
         <div className="frame-panel px-6 py-8 sm:px-8">
-          <Badge variant="outline">Optional sign-in</Badge>
+          <Badge variant="outline">Authentication</Badge>
           <h1 className="display-copy mt-5 max-w-4xl text-4xl sm:text-5xl">
-            {session
-              ? "You are already signed in and ready to keep the streak alive."
-              : "Sign in when the score actually deserves a name."}
+            {session ? "You are signed in." : "Sign in to save ranked runs."}
           </h1>
           <p className="mt-4 max-w-2xl text-base leading-8 text-muted-foreground">
-            Guest play stays open. Identity exists for keeping standout runs,
-            profile continuity, and future progression in one place without
-            slowing down the first visit.
+            Guest play is always available. Sign in when you want profile-based
+            leaderboard persistence.
           </p>
           <div className="mt-6 flex flex-wrap gap-3">
             <Button asChild size="lg">
-              <Link href="/profile/settings">Open player area</Link>
+              <Link href={session ? "/profile/settings" : "/quiz"}>
+                {session ? "Open profile" : "Play as guest"}
+              </Link>
             </Button>
             <Button asChild size="lg" variant="outline">
-              <Link href="/leaderboard">See rankings</Link>
+              <Link href="/leaderboard">Leaderboard</Link>
             </Button>
           </div>
         </div>
@@ -41,13 +40,13 @@ export default async function SignInPage() {
           <div className="section-kicker">Player access</div>
           <h2 className="mt-3 font-heading text-3xl text-white">
             {flags.authConfigured
-              ? "Google sign-in is available on this build."
-              : "This build is still guest-first right now."}
+              ? "Google sign-in is enabled."
+              : "Auth provider is not configured."}
           </h2>
           <p className="mt-3 text-sm leading-7 text-muted-foreground">
             {flags.authConfigured
-              ? "Use it when you want your runs, profile, and future progression tied to one identity."
-              : "You can still play the full front-door experience while authentication stays offline."}
+              ? "Use Google to create or continue your player identity."
+              : "Set auth environment variables to enable sign-in."}
           </p>
 
           <div className="mt-5 space-y-4">
@@ -58,7 +57,7 @@ export default async function SignInPage() {
               />
             ) : (
               <Button className="w-full" disabled size="lg" type="button">
-                Sign-in unavailable on this build
+                Sign-in unavailable
               </Button>
             )}
           </div>

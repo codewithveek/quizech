@@ -1,7 +1,11 @@
 import { SiteShell } from "@/components/layout/site-shell";
 import { Badge } from "@/components/ui/badge";
 import { getServerSession } from "@/lib/api/auth";
-import { getLeaderboardSnapshot } from "@/lib/api/leaderboard";
+import { ApiRequestError } from "@/lib/api/fetcher";
+import {
+  emptyLeaderboardSnapshot,
+  getLeaderboardSnapshot,
+} from "@/lib/api/leaderboard";
 import type { LeaderboardEntry } from "@/types";
 
 function formatRecordedAt(value: Date | string | null) {
@@ -31,8 +35,7 @@ function LeaderboardTable({
 
       {rows.length === 0 ? (
         <div className="mt-5 rounded-[1.35rem] border border-white/8 bg-black/15 px-4 py-5 text-sm leading-7 text-muted-foreground">
-          No ranked runs have landed here yet. The first sharp finish still gets
-          to set the tone.
+          No ranked runs yet.
         </div>
       ) : (
         <div className="mt-5 overflow-x-auto rounded-[1.35rem] border border-white/8 bg-black/15">
@@ -57,9 +60,7 @@ function LeaderboardTable({
                       {index + 1}
                     </span>
                   </td>
-                  <td className="px-4 py-4">
-                    {entry.name ?? "Anonymous claim pending"}
-                  </td>
+                  <td className="px-4 py-4">{entry.name ?? "Anonymous"}</td>
                   <td className="px-4 py-4">{entry.mode ?? "session"}</td>
                   <td className="px-4 py-4 font-semibold">{entry.score}</td>
                   <td className="px-4 py-4 text-muted-foreground">
@@ -78,7 +79,13 @@ function LeaderboardTable({
 export default async function LeaderboardPage() {
   const [session, snapshot] = await Promise.all([
     getServerSession(),
-    getLeaderboardSnapshot(),
+    getLeaderboardSnapshot().catch((error) => {
+      if (error instanceof ApiRequestError && error.status === 503) {
+        return emptyLeaderboardSnapshot();
+      }
+
+      throw error;
+    }),
   ]);
 
   const spotlight = [snapshot.allTime[0], snapshot.daily[0]].filter(
@@ -91,12 +98,10 @@ export default async function LeaderboardPage() {
         <div className="frame-panel px-6 py-8 sm:px-8">
           <Badge variant="outline">High score wall</Badge>
           <h1 className="display-copy mt-5 max-w-4xl text-4xl sm:text-5xl">
-            Names that held their nerve under the timer.
+            Leaderboard rankings
           </h1>
           <p className="mt-4 max-w-2xl text-base leading-8 text-muted-foreground">
-            Strong runs belong here. The daily slice keeps the room alive, the
-            all-time board keeps the ceiling visible, and guest-first play means
-            the scoreboard still feels earned rather than gated.
+            Daily and all-time results for completed quiz sessions.
           </p>
           <div className="mt-6 grid gap-3 sm:grid-cols-3">
             <div className="rounded-[1.35rem] border border-white/8 bg-black/15 px-4 py-4">
@@ -112,9 +117,9 @@ export default async function LeaderboardPage() {
               </strong>
             </div>
             <div className="rounded-[1.35rem] border border-white/8 bg-black/15 px-4 py-4">
-              <div className="section-kicker">Claim style</div>
+              <div className="section-kicker">Current mode</div>
               <strong className="mt-2 block text-xl text-white">
-                Guest first
+                {session ? "Signed in" : "Guest"}
               </strong>
             </div>
           </div>
@@ -123,7 +128,7 @@ export default async function LeaderboardPage() {
         <div className="frame-panel-muted px-5 py-6 sm:px-6">
           <div className="section-kicker">Spotlight</div>
           <h2 className="mt-3 font-heading text-3xl text-white">
-            Current names to catch.
+            Current top entries
           </h2>
 
           {spotlight.length > 0 ? (
@@ -156,8 +161,7 @@ export default async function LeaderboardPage() {
             </div>
           ) : (
             <p className="mt-4 text-sm leading-7 text-muted-foreground">
-              The board is still quiet. The first strong finish gets to set the
-              tone for everyone else.
+              No entries available.
             </p>
           )}
         </div>
@@ -165,12 +169,12 @@ export default async function LeaderboardPage() {
 
       <section className="mt-10 grid gap-5 xl:grid-cols-2">
         <LeaderboardTable
-          description="The strongest single-session runs recorded across the app."
+          description="Highest scores across all recorded sessions."
           rows={snapshot.allTime}
           title="All-time top 20"
         />
         <LeaderboardTable
-          description="A daily slice for the current day’s sharpest performances."
+          description="Top scores recorded today."
           rows={snapshot.daily}
           title="Today’s top 20"
         />
