@@ -16,122 +16,167 @@ interface HomePageProps {
   envFilesLoaded: readonly string[];
 }
 
-function renderStatusCard(title: string, enabled: boolean, detail: string) {
-  return (
-    <div class="status-card">
-      <span class="eyebrow">
-        <span class="status-dot" data-state={String(enabled)} />
-        {enabled ? "Ready" : "Setup Needed"}
-      </span>
-      <strong style="margin-top:18px;">{title}</strong>
-      <p class="muted">{detail}</p>
-    </div>
-  );
-}
-
 export function HomePage(props: HomePageProps) {
-  const envFilesLabel =
-    props.envFilesLoaded.length > 0
-      ? props.envFilesLoaded.join(" • ")
-      : "No .env file detected yet";
+  const featuredCategories = CATEGORY_OPTIONS.slice(0, 4);
+  const modeEntries = Object.entries(GAME_MODE_LABELS);
 
   return (
     <PageLayout
       title="QuizSpin"
-      description="QuizSpin is a session-based AI trivia experience with a spinner rhythm, leaderboard saves, and Google auth."
+      description="QuizSpin is a fast, session-based trivia game with spinner-led rounds, category pressure, and a leaderboard worth chasing."
       currentPath="/"
       user={props.user}
     >
       <section class="page-header">
-        <span class="eyebrow">Jojo Falani energy, productized</span>
         <div class="hero-grid">
-          <div class="hero-panel">
-            <div class="feature-kicker">Live product overview</div>
-            <h1 class="hero-title">
-              A trivia app that feels like getting put on the spot in public.
-            </h1>
+          <div class="hero-panel hero-stage">
+            <span class="eyebrow">Fast hands, sharp memory</span>
+            <div class="hero-stack">
+              <div class="feature-kicker">Live quiz floor</div>
+              <h1 class="hero-title">
+                Public-pressure trivia without the classroom energy.
+              </h1>
+            </div>
             <p class="hero-copy">
-              QuizSpin pre-generates a full {SESSION_BATCH_SIZE}-question
-              session, serves each question through a Hono API, keeps the
-              spinner rhythm between rounds, and saves leaderboard runs for
-              signed-in players.
+              Each run loads a full {SESSION_BATCH_SIZE}-question batch before
+              the first spin, so the room stays quick, the timer stays mean, and
+              your next decision is always already waiting.
             </p>
+            <div class="hero-signal-grid">
+              <div class="signal-tile">
+                <span class="signal-label">Round length</span>
+                <strong>{SESSION_BATCH_SIZE} questions</strong>
+                <p class="muted">A clean sprint, no filler between hits.</p>
+              </div>
+              <div class="signal-tile">
+                <span class="signal-label">Guest-first</span>
+                <strong>Jump in now</strong>
+                <p class="muted">
+                  Save the ceremony for later, the game starts immediately.
+                </p>
+              </div>
+              <div class="signal-tile">
+                <span class="signal-label">Signature mode</span>
+                <strong>Alphabet chaos</strong>
+                <p class="muted">
+                  Recall beats recognition when every option starts alike.
+                </p>
+              </div>
+            </div>
             <div class="cta-row">
-              <a class="cta cta-primary" href="/leaderboard">
-                See the leaderboard
+              <a class="cta cta-primary" href="#launchpad">
+                Start a round
               </a>
-              <a class="cta cta-secondary" href="/sign-in">
-                Review auth setup
+              <a class="cta cta-secondary" href="/leaderboard">
+                View rankings
               </a>
             </div>
           </div>
-          <div class="stack">
-            <div class="copy-card">
-              <div class="metric-label">Session architecture</div>
-              <div class="metric-value">Zero AI calls mid-game</div>
-              <div class="metric-subtle">
-                Sessions are generated once, cached for active play, and scored
-                question-by-question.
+
+          <div class="hero-side">
+            <div class="copy-card quiz-preview-card">
+              <div class="quiz-preview-banner">
+                <span class="pill-badge">New level</span>
+                <strong>Mystery Quizz</strong>
+              </div>
+              <div class="quiz-preview-sheet">
+                <div class="sheet-dots" aria-hidden="true">
+                  {Array.from({ length: 11 }).map(() => (
+                    <span class="sheet-dot" />
+                  ))}
+                </div>
+                <div class="feature-kicker">Question 01</div>
+                <strong class="sheet-question">
+                  If sin(theta) = sqrt(3)/2, what is theta in degrees?
+                </strong>
+                <div class="sheet-options">
+                  <div class="sheet-option">30 deg</div>
+                  <div class="sheet-option sheet-option-correct">45 deg</div>
+                  <div class="sheet-option">60 deg</div>
+                  <div class="sheet-option sheet-option-wrong">90 deg</div>
+                </div>
+                <p class="playground-note">
+                  Confused? Check the formula sheet, then lock it in.
+                </p>
               </div>
             </div>
-            <div class="copy-card">
-              <div class="metric-label">Modes at launch</div>
-              <div class="metric-value">4</div>
-              <div class="metric-subtle">
-                {Object.values(GAME_MODE_LABELS).join(" • ")}
+
+            <div class="copy-card spotlight-card">
+              <div class="feature-kicker">Popular lanes</div>
+              <div class="spotlight-tags">
+                {featuredCategories.map((option) => (
+                  <span class="spotlight-tag">{option.label}</span>
+                ))}
+              </div>
+              <div class="rule-list compact-list">
+                <div class="rule-item compact-rule">
+                  <span class="rule-index">1</span>
+                  <div>
+                    <strong>Spinner first</strong>
+                    <p class="muted">
+                      The question lands after the moment, not before it.
+                    </p>
+                  </div>
+                </div>
+                <div class="rule-item compact-rule">
+                  <span class="rule-index">2</span>
+                  <div>
+                    <strong>One lifeline</strong>
+                    <p class="muted">
+                      Help exists, but it should still feel expensive.
+                    </p>
+                  </div>
+                </div>
+                <div class="rule-item compact-rule">
+                  <span class="rule-index">3</span>
+                  <div>
+                    <strong>Claim the run later</strong>
+                    <p class="muted">
+                      Guests can play freely, standout scores earn identity
+                      later.
+                    </p>
+                  </div>
+                </div>
               </div>
             </div>
           </div>
         </div>
       </section>
 
-      <section class="two-column" style="margin-top: 18px;">
-        {renderStatusCard(
-          "AI Providers",
-          props.aiConfigured,
-          props.aiConfigured
-            ? "Question batches and hint generation are available."
-            : "Set OPENROUTER_API_KEY, ANTHROPIC_API_KEY, or OPENAI_API_KEY to enable live question generation."
-        )}
-        {renderStatusCard(
-          "Redis Session Cache",
-          props.redisConfigured,
-          props.redisConfigured
-            ? "Upstash-backed transient session storage is configured."
-            : "The app will fall back to an in-memory session cache until Upstash variables are present."
-        )}
-        {renderStatusCard(
-          "Database Persistence",
-          props.databaseConfigured,
-          props.databaseConfigured
-            ? "Drizzle can persist sessions, answers, and leaderboard rows."
-            : "Add DATABASE_URL to persist completed sessions and leaderboard entries."
-        )}
-        {renderStatusCard(
-          "Google Sign-In",
-          props.authConfigured,
-          props.authConfigured
-            ? props.authSecretStrong
-              ? "Better Auth can manage Google sessions and leaderboard claims."
-              : "Auth variables exist, but the Better Auth secret is still weaker than the recommended 32 characters for production."
-            : "Set BETTER_AUTH_SECRET, GOOGLE_CLIENT_ID, and GOOGLE_CLIENT_SECRET to activate OAuth."
-        )}
+      <section class="section-head">
+        <div>
+          <div class="feature-kicker">Launchpad</div>
+          <h2 class="section-title">
+            Pick your pressure, then let the next question cut in.
+          </h2>
+        </div>
+        <p class="section-copy">
+          The front page should behave like a game lobby, not a product setup
+          screen. Choose a mode, pick a lane when it matters, and start the run
+          without wading through system details.
+        </p>
       </section>
 
-      <section class="playground-shell">
-        <div class="copy-card">
-          <div class="feature-kicker">Interactive session sandbox</div>
-          <strong>Server-rendered shell, client-side gameplay controls.</strong>
+      <section id="launchpad" class="playground-shell">
+        <div class="copy-card launchpad-card">
+          <div class="launchpad-head">
+            <div>
+              <div class="feature-kicker">Start live session</div>
+              <strong>Build the round in one move.</strong>
+            </div>
+            <span class="launchpad-badge">
+              {modeEntries.length} modes ready
+            </span>
+          </div>
           <p class="muted">
-            This section is hydrated by <strong>hono/jsx/dom</strong> so you can
-            start a session, fetch questions, answer them, and use the lifeline
-            without a full page navigation.
+            Category and Speed let you choose your battleground, Alphabet gives
+            you a letter to survive, Random Mix removes the comfort entirely.
           </p>
           <form class="playground-form" id="session-playground-form">
             <div class="playground-field">
               <label htmlFor="mode">Mode</label>
               <select id="mode" name="mode" defaultValue="category">
-                {Object.entries(GAME_MODE_LABELS).map(([value, label]) => (
+                {modeEntries.map(([value, label]) => (
                   <option value={value}>{label}</option>
                 ))}
               </select>
@@ -156,62 +201,114 @@ export function HomePage(props: HomePageProps) {
               </div>
             </div>
             <button class="cta cta-primary" type="submit">
-              Start a live session
+              Spin up my round
             </button>
           </form>
           <p class="playground-note">
-            Env files currently detected: <strong>{envFilesLabel}</strong>. If
-            you change env values, restart the dev server because runtime config
-            is parsed at process start.
+            {props.user
+              ? "You are signed in, so a strong run is ready to travel to the leaderboard."
+              : "Guest mode stays open, and you can claim a standout score after the dust settles."}
           </p>
         </div>
+
         <div class="copy-card playground-output" id="session-playground-output">
-          <div class="playground-status">
-            <div class="feature-kicker">Ready state</div>
-            <strong>Choose a mode and start a session.</strong>
+          <div class="playground-status playground-status-idle">
+            <div class="feature-kicker">Awaiting the first spin</div>
+            <strong>The live question panel will take over here.</strong>
             <p class="muted">
-              The sandbox will call the live Hono session API and render
-              question state client-side.
+              Once the run starts, this panel keeps the timer, options,
+              lifeline, and score in one place so the page does not break your
+              rhythm.
             </p>
+            <div class="playground-mini-grid" aria-hidden="true">
+              <div class="mini-stat">
+                <span class="mini-stat-label">Lives</span>
+                <strong>1 hint</strong>
+              </div>
+              <div class="mini-stat">
+                <span class="mini-stat-label">Best flow</span>
+                <strong>Speed round</strong>
+              </div>
+            </div>
           </div>
         </div>
       </section>
 
-      <section style="margin-top: 28px;" class="feature-grid">
-        <div class="feature-card">
-          <div class="feature-kicker">Signature mode</div>
-          <strong>Alphabet Mode</strong>
-          <p class="muted">
-            All four options begin with the same letter, so recognition is
-            useless. You have to actually know the answer.
+      <section class="story-layout mode-story-layout">
+        <div class="section-card editorial-panel">
+          <div class="feature-kicker">How it feels</div>
+          <h2 class="section-title">
+            The spinner buys suspense, not downtime.
+          </h2>
+          <p class="section-copy">
+            QuizSpin should feel like a host cut in before you finished your
+            thought. The game stays readable, bright, and quick, while the
+            pressure lives in the questions and the clock.
+          </p>
+          <p class="section-copy">
+            That is why the surface now stays focused on runs, modes,
+            leaderboard status, and momentum instead of implementation details.
           </p>
         </div>
-        <div class="feature-card">
-          <div class="feature-kicker">Spinner rhythm</div>
-          <strong>Questions arrive like events</strong>
-          <p class="muted">
-            Each question is a reset point rather than a scrollable list item.
-            That pause is part of the tension.
-          </p>
-        </div>
-        <div class="feature-card">
-          <div class="feature-kicker">Category set</div>
-          <strong>{CATEGORY_OPTIONS.length} launch categories</strong>
-          <p class="muted">
-            {CATEGORY_OPTIONS.map((option) => option.label).join(" • ")}
-          </p>
-        </div>
-        <div class="feature-card">
-          <div class="feature-kicker">API contract</div>
-          <strong>Session-first routes</strong>
-          <p class="muted">
-            <strong>POST /api/session/start</strong>,{" "}
-            <strong>GET /api/session/:id/question</strong>,{" "}
-            <strong>POST /api/session/:id/answer</strong>, and completion routes
-            map directly to the product flow.
-          </p>
+        <div class="mode-grid">
+          {modeEntries.map(([value, label], index) => (
+            <article class="mode-card" data-mode={value}>
+              <div class="mode-card-topline">
+                <span class="pill-badge">0{index + 1}</span>
+                <strong>{label}</strong>
+              </div>
+              <p class="muted">
+                {value === "category"
+                  ? "Pick one subject and let the difficulty tighten around it."
+                  : value === "speed"
+                  ? "Short clock, sharper scoring, no time to negotiate with yourself."
+                  : value === "alphabet"
+                  ? "Every option shares a starting letter, so memory has to do the heavy lifting."
+                  : "The subject keeps shifting, which means composure becomes part of the skill."}
+              </p>
+            </article>
+          ))}
         </div>
       </section>
+
+      <section class="section-card home-bottom-panel">
+        <div class="section-head compact-section-head">
+          <div>
+            <div class="feature-kicker">Why people stay</div>
+            <h2 class="section-title">
+              Short sessions, visible stakes, easy replays.
+            </h2>
+          </div>
+          <p class="section-copy">
+            Good user-facing game UI should teach the loop at a glance. The
+            board, the round, and the next tap all need to be obvious on the
+            first visit.
+          </p>
+        </div>
+        <div class="feature-grid home-feature-grid">
+          <div class="feature-card home-feature-card">
+            <div class="feature-kicker">Quick restart</div>
+            <strong>Miss one, queue the rematch.</strong>
+            <p class="muted">
+              Runs are compact enough that failure feels like fuel instead of a
+              dead end.
+            </p>
+          </div>
+          <div class="feature-card home-feature-card">
+            <div class="feature-kicker">Visible reward</div>
+            <strong>Rankings make strong rounds feel public.</strong>
+            <p class="muted">
+              The leaderboard is a destination, not the entire personality of
+              the page.
+            </p>
+          </div>
+        </div>
+        <p class="playground-note">
+          QuizSpin works best when the interface stays out of the way and the
+          next question gets straight to the point.
+        </p>
+      </section>
+
       <script type="module" src="/assets/home-client.js"></script>
     </PageLayout>
   );

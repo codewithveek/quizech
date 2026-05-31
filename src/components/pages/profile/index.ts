@@ -2,16 +2,16 @@ export const profileSections = [
   {
     title: "Identity",
     description:
-      "Google-backed session details, avatar, and email used for leaderboard claims.",
+      "The player name, avatar, and account details that turn a strong run into a claimed result.",
   },
   {
-    title: "Progress",
+    title: "Momentum",
     description:
-      "Lifetime scoring and future level unlocks hang off the authenticated user profile.",
+      "Best runs, streak history, and future level rewards should read like a continuation of the game.",
   },
   {
     title: "Preferences",
     description:
-      "Session defaults, preferred categories, and future UX toggles belong here.",
+      "Favorite modes, preferred categories, and quality-of-life controls belong here without clutter.",
   },
 ];

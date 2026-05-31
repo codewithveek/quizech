@@ -1,9 +1,9 @@
 {
-  "name": "quizech",
+  "name": "quizspin",
   "version": "1.0.0",
   "description": "QuizSpin session-based trivia game powered by Hono, Drizzle, Better Auth, and AI-generated question batches.",
   "main": "dist/index.js",
-  "repository": "https://github.com/lucky-victory/quizech.com",
+  "repository": "https://github.com/codewithveek/quizspin",
   "author": "Lucky Victory",
   "license": "MIT",
   "scripts": {

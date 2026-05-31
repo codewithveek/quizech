@@ -294,18 +294,18 @@ function renderState() {
   const view = state.completion ? (
     <div class="stack">
       <div class="playground-meta">
-        <span class="playground-chip">Session complete</span>
+        <span class="playground-chip">Round complete</span>
         <span class="playground-chip">Score {state.completion.finalScore}</span>
       </div>
       <div class="playground-status">
         <div class="feature-kicker">Wrap-up</div>
-        <strong>Your sandbox session finished.</strong>
+        <strong>That round is closed.</strong>
         <p class="muted">
           {state.completion.savedToLeaderboard
             ? `Leaderboard rank: ${
                 state.completion.leaderboardRank ?? "pending"
               }.`
-            : "This run stayed anonymous because there is no authenticated session attached."}
+            : "This run stayed unclaimed. Sign in later when you want your name on the board."}
         </p>
       </div>
     </div>
@@ -321,7 +321,7 @@ function renderState() {
         <span class="playground-chip">Score {state.totalScore}</span>
       </div>
       <div>
-        <div class="feature-kicker">Live question</div>
+        <div class="feature-kicker">Question live</div>
         <strong>{state.question.question}</strong>
         <p class="muted">
           {state.question.category} • {state.question.difficulty} •{" "}
@@ -383,15 +383,15 @@ function renderState() {
     </div>
   ) : (
     <div class="playground-status">
-      <div class="feature-kicker">Ready state</div>
+      <div class="feature-kicker">Awaiting the first spin</div>
       <strong>
         {state.busy
-          ? "Starting session..."
-          : "Choose a mode and start a session."}
+          ? "Building your round..."
+          : "Choose a mode, then let the board flip."}
       </strong>
       <p class="muted">
-        The sandbox will call the live Hono session API and render question
-        state client-side.
+        Your first question, score, and timer will land here without leaving the
+        page.
       </p>
     </div>
   );
@@ -401,7 +401,7 @@ function renderState() {
       {view}
       {state.error ? (
         <div class="playground-feedback">
-          <strong>Request failed</strong>
+          <strong>Could not keep the round moving</strong>
           <div>{state.error}</div>
         </div>
       ) : null}
