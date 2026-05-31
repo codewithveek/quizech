@@ -1,8 +1,13 @@
 import { Hono } from "hono";
-const app = new Hono();
+import { LeaderboardService } from "../../services/leaderboard.service";
+import type { AppBindings } from "../../types";
 
-app
-  .get("/:date?", (c) => c.text("leaderboard get"))
-  .post("/", (c) => c.text("leaderboard add"));
+const app = new Hono<AppBindings>();
+const leaderboardService = new LeaderboardService();
 
-export const leaderboardRoute = app;
+app.get("/", async (c) => {
+  const snapshot = await leaderboardService.getSnapshot();
+  return c.json(snapshot);
+});
+
+export const leaderboardRoutes = app;

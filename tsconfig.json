@@ -1,15 +1,45 @@
 {
   "compilerOptions": {
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
     "strict": true,
     "jsx": "react-jsx",
     "esModuleInterop": true,
     "jsxImportSource": "hono/jsx",
     "resolveJsonModule": true,
+    "skipLibCheck": true,
+    "allowSyntheticDefaultImports": true,
+    "forceConsistentCasingInFileNames": true,
+    "ignoreDeprecations": "6.0",
+    "isolatedModules": true,
+    "noEmit": true,
+    "lib": ["ES2023", "DOM"],
+    "types": ["node"],
     "paths": {
       "@/*": ["./src/*"],
       "@_/*": ["./*"],
       "@/svs/*": ["./src/services/*"],
       "@/ctrls/*": ["./src/controllers/*"]
     }
-  }
+  },
+  "include": ["src/**/*.ts", "src/**/*.tsx", "drizzle.config.ts"],
+  "exclude": [
+    "dist",
+    "node_modules",
+    "src/controllers/**/*",
+    "src/handlers/**/*",
+    "src/models/**/*",
+    "src/routes/api/auth.ts",
+    "src/routes/api/category.ts",
+    "src/routes/api/quiz.ts",
+    "src/routes/api/quizzes.ts",
+    "src/routes/api/user.ts",
+    "src/db/schema/leaderboards.ts",
+    "src/db/schema/quiz-cats.ts",
+    "src/db/schema/quiz-meta.ts",
+    "src/db/schema/quiz.ts",
+    "src/db/schema/users-answered-quiz.ts",
+    "src/db/schema/users-meta.ts"
+  ]
 }

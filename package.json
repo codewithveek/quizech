@@ -1,26 +1,37 @@
 {
   "name": "quizech",
   "version": "1.0.0",
-  "description": "A quiz app for programming",
-  "main": "index.ts",
+  "description": "QuizSpin session-based trivia game powered by Hono, Drizzle, Better Auth, and AI-generated question batches.",
+  "main": "dist/index.js",
   "repository": "https://github.com/lucky-victory/quizech.com",
   "author": "Lucky Victory",
   "license": "MIT",
   "scripts": {
     "dev": "tsx watch ./src/index.ts",
+    "build": "tsup src/index.ts --format cjs --platform node --target node20 --out-dir dist --clean",
+    "start": "node dist/index.js",
+    "typecheck": "tsc --noEmit",
+    "db:generate": "drizzle-kit generate",
     "db:push": "drizzle-kit push:mysql",
-    "db:pull": "drizzle-kit push:mysql"
+    "db:pull": "drizzle-kit introspect"
   },
   "dependencies": {
-    "@hono/node-server": "^1.4.0",
-    "dotenv": "^16.3.1",
-    "drizzle-kit": "^0.20.12",
-    "hono": "^3.12.0",
-    "mysql2": "^3.7.0"
+    "@anthropic-ai/sdk": "^0.100.1",
+    "@hono/node-server": "^2.0.4",
+    "@upstash/redis": "^1.38.0",
+    "better-auth": "^1.6.12",
+    "dotenv": "^17.4.2",
+    "drizzle-orm": "^0.45.2",
+    "hono": "^4.12.23",
+    "mysql2": "^3.22.4",
+    "openai": "^6.39.1",
+    "zod": "^4.4.3"
   },
   "devDependencies": {
-    "drizzle-orm": "^0.29.3",
-    "sass": "^1.69.7",
-    "tsx": "^4.7.0"
+    "@types/node": "^25.9.1",
+    "drizzle-kit": "^0.31.10",
+    "tsup": "^8.5.1",
+    "tsx": "^4.22.3",
+    "typescript": "^6.0.3"
   }
 }
