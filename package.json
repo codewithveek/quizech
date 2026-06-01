@@ -6,7 +6,7 @@
   "author": "Lucky Victory",
   "license": "MIT",
   "scripts": {
-    "dev": "next dev",
+    "dev": "next dev --port=3800",
     "build": "next build --webpack",
     "start": "next start",
     "typecheck": "tsc --noEmit",

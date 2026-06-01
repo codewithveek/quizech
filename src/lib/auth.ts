@@ -1,9 +1,38 @@
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "@better-auth/drizzle-adapter";
+import { Redis } from "@upstash/redis";
 import * as schema from "@/db/schema";
 import { getDb } from "@/db/db";
 import { env } from "@/config/env";
 import type { AuthenticatedSession, AuthenticatedUser } from "@/types";
+
+function buildSecondaryStorage() {
+  if (!env.isRedisConfigured) {
+    return undefined;
+  }
+
+  const redis = new Redis({
+    url: env.UPSTASH_REDIS_REST_URL!,
+    token: env.UPSTASH_REDIS_REST_TOKEN!,
+  });
+
+  return {
+    get: async (key: string) => {
+      const value = await redis.get<string>(key);
+      return value ?? null;
+    },
+    set: async (key: string, value: string, ttl?: number) => {
+      if (ttl) {
+        await redis.set(key, value, { ex: ttl });
+      } else {
+        await redis.set(key, value);
+      }
+    },
+    delete: async (key: string) => {
+      await redis.del(key);
+    },
+  };
+}
 
 function mapUser(user: {
   id: string;
@@ -30,9 +59,14 @@ function mapSession(session: {
 }
 
 function getTrustedOrigins() {
-  return Array.from(
-    new Set([new URL(env.APP_URL).origin, new URL(env.BETTER_AUTH_URL).origin])
-  );
+  const origins = [
+    new URL(env.APP_URL).origin,
+    new URL(env.BETTER_AUTH_URL).origin,
+  ];
+  if (env.NODE_ENV !== "production") {
+    origins.push(`http://localhost:${process.env.PORT ?? 3800}`);
+  }
+  return Array.from(new Set(origins));
 }
 
 function buildAuth() {
@@ -42,8 +76,11 @@ function buildAuth() {
     return null;
   }
 
+  const secondaryStorage = buildSecondaryStorage();
+
   return betterAuth({
     appName: "QuizSpin",
+    secondaryStorage,
     database: drizzleAdapter(db, {
       provider: "mysql",
       schema,
@@ -111,7 +148,7 @@ function buildAuth() {
       enabled: true,
       window: 60,
       max: 10,
-      storage: "database",
+      storage: env.isRedisConfigured ? "secondary-storage" : "memory",
       customRules: {
         "/api/auth/sign-in/social": {
           window: 60,
