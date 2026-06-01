@@ -213,6 +213,8 @@ async function generateStructuredQuestions(
 
     return output;
   } catch (error) {
+    console.log(error);
+
     throw new ServiceUnavailableError(
       "Structured question generation failed.",
       error instanceof Error ? error.message : error
