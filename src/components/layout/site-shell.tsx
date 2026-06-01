@@ -49,7 +49,7 @@ export function SiteShell({ children, currentPath, user }: SiteShellProps) {
                 QuizSpin
               </strong>
               <span className="block text-sm text-muted-foreground">
-                Next.js frontend with Hono API.
+                Full-stack Next.js quiz platform.
               </span>
             </span>
           </Link>

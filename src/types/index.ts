@@ -96,10 +96,3 @@ export interface AuthenticatedSession {
   id: string;
   expiresAt: Date | string | null;
 }
-
-export interface AppBindings {
-  Variables: {
-    user: AuthenticatedUser | null;
-    session: AuthenticatedSession | null;
-  };
-}

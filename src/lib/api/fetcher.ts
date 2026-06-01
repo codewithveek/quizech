@@ -1,6 +1,6 @@
 import { headers } from "next/headers";
 
-const defaultApiOrigin = "http://localhost:3800";
+const defaultApiOrigin = "http://localhost:3000";
 
 function trimTrailingSlash(value: string) {
   return value.endsWith("/") ? value.slice(0, -1) : value;
@@ -35,13 +35,15 @@ export async function apiFetch<T>(path: string, init: RequestInit = {}) {
     requestHeaders.set("x-forwarded-proto", forwardedProto);
   }
 
+  const requestOrigin = forwardedHost
+    ? `${forwardedProto ?? "https"}://${forwardedHost}`
+    : process.env.APP_URL ?? defaultApiOrigin;
+
   let response: Response;
 
   try {
     response = await fetch(
-      `${trimTrailingSlash(
-        process.env.HONO_API_ORIGIN ?? defaultApiOrigin
-      )}${path}`,
+      `${trimTrailingSlash(requestOrigin)}${path}`,
       {
         ...init,
         headers: requestHeaders,

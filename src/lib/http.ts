@@ -1,15 +1,14 @@
-import type { Context } from "hono";
 import type { z } from "zod";
 import { AppError, BadRequestError } from "./errors";
 
 export async function parseJsonBody<TSchema extends z.ZodTypeAny>(
-  c: Context,
+  request: Request,
   schema: TSchema
 ): Promise<z.infer<TSchema>> {
   let body: unknown;
 
   try {
-    body = await c.req.json();
+    body = await request.json();
   } catch {
     throw new BadRequestError("Request body must be valid JSON.");
   }

@@ -2,8 +2,8 @@ import { env } from "@/config/env";
 
 export function getFrontendFlags() {
   return {
-    authConfigured: env.isGoogleAuthConfigured,
-    authSecretStrong: env.isBetterAuthSecretStrong,
+    authConfigured: false,
+    authSecretStrong: false,
     redisConfigured: env.isRedisConfigured,
     databaseConfigured: env.isDatabaseConfigured,
     aiConfigured:
