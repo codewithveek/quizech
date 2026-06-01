@@ -44,8 +44,6 @@ function buildAuth() {
 
   return betterAuth({
     appName: "QuizSpin",
-    baseURL: env.BETTER_AUTH_URL,
-    secret: env.BETTER_AUTH_SECRET,
     database: drizzleAdapter(db, {
       provider: "mysql",
       schema,
@@ -113,6 +111,7 @@ function buildAuth() {
       enabled: true,
       window: 60,
       max: 10,
+      storage: "database",
       customRules: {
         "/api/auth/sign-in/social": {
           window: 60,

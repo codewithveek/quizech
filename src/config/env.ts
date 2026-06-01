@@ -25,7 +25,7 @@ const envSchema = z.object({
   PORT: z.coerce.number().int().positive().default(3800),
   APP_URL: z.url().default("http://localhost:3800"),
   BETTER_AUTH_URL: z.url().optional(),
-  BETTER_AUTH_SECRET: z.string().min(1).optional(),
+  BETTER_AUTH_SECRET: z.string().min(32).optional(),
   GOOGLE_CLIENT_ID: z.string().min(1).optional(),
   GOOGLE_CLIENT_SECRET: z.string().min(1).optional(),
   AI_PROVIDER: z.enum(["openrouter", "claude", "openai"]).default("openrouter"),
