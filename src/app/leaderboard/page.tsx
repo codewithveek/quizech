@@ -34,11 +34,11 @@ function LeaderboardTable({
       </p>
 
       {rows.length === 0 ? (
-          <div className="mt-5 rounded-2xl border border-border bg-card px-4 py-5 text-sm leading-7 text-muted-foreground">
+        <div className="mt-5 rounded-2xl border border-border bg-card px-4 py-5 text-sm leading-7 text-muted-foreground">
           No ranked runs yet.
         </div>
       ) : (
-          <div className="mt-5 overflow-x-auto rounded-2xl border border-border bg-card">
+        <div className="mt-5 overflow-x-auto rounded-2xl border border-border bg-card">
           <table className="min-w-full border-collapse text-left text-sm text-foreground">
             <thead className="border-b border-border text-xs uppercase tracking-[0.22em] text-muted-foreground">
               <tr>

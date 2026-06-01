@@ -498,11 +498,15 @@ export function QuizLaunchpad({ isSignedIn }: QuizLaunchpadProps) {
             <div className="grid gap-3 sm:grid-cols-3">
               <div className="rounded-2xl border border-border bg-muted px-4 py-4">
                 <div className="section-kicker">Timer</div>
-                <strong className="mt-2 block text-foreground">Per question</strong>
+                <strong className="mt-2 block text-foreground">
+                  Per question
+                </strong>
               </div>
               <div className="rounded-2xl border border-border bg-muted px-4 py-4">
                 <div className="section-kicker">Support</div>
-                <strong className="mt-2 block text-foreground">One lifeline</strong>
+                <strong className="mt-2 block text-foreground">
+                  One lifeline
+                </strong>
               </div>
               <div className="rounded-2xl border border-border bg-muted px-4 py-4">
                 <div className="section-kicker">Persistence</div>
