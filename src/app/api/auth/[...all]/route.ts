@@ -1,8 +1,10 @@
 import { NextResponse } from "next/server";
+import { toNextJsHandler } from "better-auth/next-js";
+import { getAuth } from "@/lib/auth";
 
-export const runtime = "nodejs";
+const auth = getAuth();
 
-async function handleAuthRequest(request: Request) {
+async function unavailableAuthHandler(request: Request) {
   const requestPath = new URL(request.url).pathname;
 
   if (requestPath.endsWith("/get-session")) {
@@ -18,9 +20,12 @@ async function handleAuthRequest(request: Request) {
   );
 }
 
-export const GET = handleAuthRequest;
-export const POST = handleAuthRequest;
-export const PUT = handleAuthRequest;
-export const PATCH = handleAuthRequest;
-export const DELETE = handleAuthRequest;
-export const OPTIONS = handleAuthRequest;
+const handlers = auth
+  ? toNextJsHandler(auth)
+  : {
+      GET: unavailableAuthHandler,
+      POST: unavailableAuthHandler,
+    };
+
+export const GET = handlers.GET;
+export const POST = handlers.POST;

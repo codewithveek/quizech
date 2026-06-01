@@ -2,8 +2,6 @@ import { NextResponse } from "next/server";
 import { LeaderboardService } from "@/services/leaderboard.service";
 import { toErrorResponse } from "@/lib/http";
 
-export const runtime = "nodejs";
-
 const leaderboardService = new LeaderboardService();
 
 export async function GET() {

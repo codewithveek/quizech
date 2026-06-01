@@ -7,8 +7,6 @@ import { getRequestUser } from "@/lib/request-auth";
 import { SessionService } from "@/services/session.service";
 import type { CategorySlug } from "@/types";
 
-export const runtime = "nodejs";
-
 const sessionService = new SessionService();
 const categoryValues = CATEGORY_OPTIONS.map((option) => option.slug) as [
   CategorySlug,

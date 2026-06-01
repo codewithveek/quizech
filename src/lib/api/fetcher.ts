@@ -42,14 +42,11 @@ export async function apiFetch<T>(path: string, init: RequestInit = {}) {
   let response: Response;
 
   try {
-    response = await fetch(
-      `${trimTrailingSlash(requestOrigin)}${path}`,
-      {
-        ...init,
-        headers: requestHeaders,
-        cache: init.cache ?? "no-store",
-      }
-    );
+    response = await fetch(`${trimTrailingSlash(requestOrigin)}${path}`, {
+      ...init,
+      headers: requestHeaders,
+      cache: init.cache ?? "no-store",
+    });
   } catch (error) {
     const message =
       error instanceof Error

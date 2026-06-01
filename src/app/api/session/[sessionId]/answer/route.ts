@@ -3,8 +3,6 @@ import { NextResponse } from "next/server";
 import { SessionService } from "@/services/session.service";
 import { parseJsonBody, toErrorResponse } from "@/lib/http";
 
-export const runtime = "nodejs";
-
 const sessionService = new SessionService();
 
 const submitAnswerSchema = z.object({

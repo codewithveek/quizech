@@ -4,8 +4,6 @@ import { SessionService } from "@/services/session.service";
 import { getRequestUser } from "@/lib/request-auth";
 import { parseJsonBody, toErrorResponse } from "@/lib/http";
 
-export const runtime = "nodejs";
-
 const sessionService = new SessionService();
 
 const completeSessionSchema = z.object({

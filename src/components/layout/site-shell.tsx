@@ -48,9 +48,6 @@ export function SiteShell({ children, currentPath, user }: SiteShellProps) {
               <strong className="block font-heading text-xl tracking-[-0.04em] text-white">
                 QuizSpin
               </strong>
-              <span className="block text-sm text-muted-foreground">
-                Full-stack Next.js quiz platform.
-              </span>
             </span>
           </Link>
 
@@ -101,19 +98,6 @@ export function SiteShell({ children, currentPath, user }: SiteShellProps) {
       <main className="mx-auto w-[min(1200px,calc(100%-2rem))] px-4 pt-8 sm:px-0 lg:pt-10">
         {children}
       </main>
-
-      <footer className="mx-auto mt-12 flex w-[min(1200px,calc(100%-2rem))] flex-col gap-4 rounded-[1.75rem] border border-white/6 bg-black/10 px-6 py-5 text-sm text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex items-center gap-2">
-          <Trophy className="h-4 w-4 text-secondary" />
-          <span>Real-time quiz sessions and ranked scores.</span>
-        </div>
-        <div className="flex items-center gap-2">
-          <UserRound className="h-4 w-4 text-primary" />
-          <span>
-            Guest mode available. Sign in to persist leaderboard runs.
-          </span>
-        </div>
-      </footer>
     </div>
   );
 }

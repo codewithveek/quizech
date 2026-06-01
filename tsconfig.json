@@ -5,7 +5,6 @@
     "moduleResolution": "Bundler",
     "strict": true,
     "jsx": "react-jsx",
-    "baseUrl": ".",
     "esModuleInterop": true,
     "resolveJsonModule": true,
     "skipLibCheck": true,
@@ -38,22 +37,5 @@
     "drizzle.config.ts",
     ".next/dev/types/**/*.ts"
   ],
-  "exclude": [
-    "dist",
-    "node_modules",
-    "src/controllers/**/*",
-    "src/handlers/**/*",
-    "src/models/**/*",
-    "src/routes/api/auth.ts",
-    "src/routes/api/category.ts",
-    "src/routes/api/quiz.ts",
-    "src/routes/api/quizzes.ts",
-    "src/routes/api/user.ts",
-    "src/db/schema/leaderboards.ts",
-    "src/db/schema/quiz-cats.ts",
-    "src/db/schema/quiz-meta.ts",
-    "src/db/schema/quiz.ts",
-    "src/db/schema/users-answered-quiz.ts",
-    "src/db/schema/users-meta.ts"
-  ]
+  "exclude": ["dist"]
 }

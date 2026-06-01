@@ -2,8 +2,6 @@ import { NextResponse } from "next/server";
 import { SessionService } from "@/services/session.service";
 import { toErrorResponse } from "@/lib/http";
 
-export const runtime = "nodejs";
-
 const sessionService = new SessionService();
 
 export async function POST(
