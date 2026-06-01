@@ -44,10 +44,10 @@ export function ProfileSettingsSurface({
 
         <div className="frame-panel-muted px-5 py-6 sm:px-6">
           <div className="section-kicker">Current player state</div>
-          <div className="mt-4 rounded-3xl border border-white/8 bg-black/15 px-5 py-5">
+          <div className="mt-4 rounded-2xl border border-border bg-muted px-5 py-5">
             <div className="flex items-center justify-between gap-4">
               <div>
-                <strong className="block text-xl text-white">
+                <strong className="block text-xl text-foreground">
                   {user ? user.name ?? user.email ?? "Signed in" : "Guest play"}
                 </strong>
                 <p className="mt-2 text-sm leading-7 text-muted-foreground">
@@ -90,7 +90,7 @@ export function ProfileSettingsSurface({
         {profileSections.map((section) => (
           <article key={section.title} className="frame-panel-muted px-5 py-5">
             <div className="section-kicker">Profile area</div>
-            <h2 className="mt-3 font-heading text-2xl text-white">
+            <h2 className="mt-3 font-heading text-2xl text-foreground">
               {section.title}
             </h2>
             <p className="mt-3 text-sm leading-7 text-muted-foreground">

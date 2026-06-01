@@ -1,8 +1,7 @@
-import Link from "next/link";
+﻿import Link from "next/link";
 import {
   CATEGORY_OPTIONS,
   GAME_MODE_LABELS,
-  SESSION_BATCH_SIZE,
 } from "@/config/game";
 import { SiteShell } from "@/components/layout/site-shell";
 import { Badge } from "@/components/ui/badge";
@@ -13,12 +12,10 @@ import {
   emptyLeaderboardSnapshot,
   getLeaderboardSnapshot,
 } from "@/lib/api/leaderboard";
-import { getFrontendFlags } from "@/lib/frontend-flags";
 
 export default async function HomePage() {
-  const [session, flags, leaderboardSnapshot] = await Promise.all([
+  const [session, leaderboardSnapshot] = await Promise.all([
     getServerSession(),
-    Promise.resolve(getFrontendFlags()),
     getLeaderboardSnapshot().catch((error) => {
       if (error instanceof ApiRequestError && error.status === 503) {
         return emptyLeaderboardSnapshot();
@@ -28,130 +25,155 @@ export default async function HomePage() {
     }),
   ]);
 
-  const featuredCategories = CATEGORY_OPTIONS.slice(0, 4);
-  const modeEntries = Object.entries(GAME_MODE_LABELS);
+  const featuredCategories = CATEGORY_OPTIONS.slice(0, 6);
+  const modeEntries = Object.entries(GAME_MODE_LABELS) as [string, string][];
 
   return (
     <SiteShell currentPath="/" user={session?.user ?? null}>
-      <section className="grid gap-6 xl:grid-cols-[1.08fr_0.92fr]">
-        <div className="frame-panel relative overflow-hidden px-6 py-8 sm:px-8 lg:px-10 lg:py-10">
-          <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,oklch(0.52_0.1_53/0.16),transparent_28%),radial-gradient(circle_at_bottom_left,oklch(0.46_0.1_214/0.24),transparent_32%)]" />
-          <div className="relative z-10 space-y-6">
-            <Badge variant="outline" className="bg-white/5 text-white">
-              Live quiz platform
-            </Badge>
-            <div className="space-y-4">
-              <p className="display-copy max-w-4xl text-4xl sm:text-5xl lg:text-6xl">
-                Play timed quizzes, track scores, and climb the leaderboard.
-              </p>
-              <p className="max-w-2xl text-base leading-8 text-muted-foreground sm:text-lg">
-                Start a round in seconds. Choose a mode, answer fast, and lock
-                in your best run.
-              </p>
-            </div>
+      {/* Hero */}
+      <section className="relative overflow-hidden rounded-[2rem] bg-primary px-8 py-12 sm:px-10 lg:px-14 lg:py-16">
+        <div className="pointer-events-none absolute -right-16 -top-16 h-64 w-64 rounded-full bg-white/8" />
+        <div className="pointer-events-none absolute -bottom-12 left-1/3 h-48 w-48 rounded-full bg-black/10" />
 
-            <div className="flex flex-wrap gap-3">
-              <Button asChild size="lg">
-                <Link href="/quiz">Play now</Link>
-              </Button>
-              <Button asChild variant="outline" size="lg">
-                <Link href="/leaderboard">View rankings</Link>
-              </Button>
-            </div>
+        <div className="relative z-10 max-w-2xl">
+          <Badge className="border-white/25 bg-white/15 text-white">
+            Live quiz platform
+          </Badge>
+          <h1 className="display-copy mt-5 text-5xl text-white sm:text-6xl lg:text-7xl">
+            Pick a Topic,
+            <br className="hidden sm:block" /> Play, Win.
+          </h1>
+          <p className="mt-5 max-w-lg text-base leading-relaxed text-white/80 sm:text-lg">
+            Timed trivia across categories. Score every run. Climb the ranks.
+          </p>
+          <div className="mt-7 flex flex-wrap gap-3">
+            <Button
+              asChild
+              size="lg"
+              className="bg-foreground text-background shadow-[0_8px_24px_oklch(0.18_0.03_45/0.28)] hover:bg-foreground/90"
+            >
+              <Link href="/quiz">Play now</Link>
+            </Button>
+            <Button
+              asChild
+              size="lg"
+              className="border border-white/25 bg-white/12 text-white shadow-none hover:bg-white/22"
+            >
+              <Link href="/leaderboard">Rankings</Link>
+            </Button>
           </div>
         </div>
 
-        <div className="grid gap-4">
-          <div className="frame-panel-muted px-5 py-6 sm:px-6">
-            <div className="flex items-start justify-between gap-4">
-              <div>
-                <div className="section-kicker">Categories</div>
-                <h2 className="mt-3 font-heading text-2xl leading-tight text-white">
-                  Pick a lane and start.
-                </h2>
-              </div>
-              <Badge variant="secondary">Ready</Badge>
-            </div>
-            <div className="mt-5 flex flex-wrap gap-2">
-              {featuredCategories.map((category) => (
-                <span key={category.slug} className="status-chip">
-                  {category.label}
-                </span>
-              ))}
-            </div>
-            <p className="mt-5 text-sm leading-7 text-muted-foreground">
-              Mode + category selection is available in the play screen.
-            </p>
-          </div>
+        <div className="relative z-10 mt-8 flex flex-wrap gap-2">
+          {featuredCategories.map((category) => (
+            <span
+              key={category.slug}
+              className="inline-flex items-center rounded-full border border-white/20 bg-white/12 px-3.5 py-1.5 text-sm font-medium text-white"
+            >
+              {category.label}
+            </span>
+          ))}
         </div>
       </section>
 
-      <section className="mt-10 grid gap-5 xl:grid-cols-[0.82fr_1.18fr]">
-        <div className="frame-panel-muted px-5 py-6 sm:px-6">
-          <div className="section-kicker">Quick actions</div>
-          <h2 className="mt-3 font-heading text-3xl leading-tight text-white">
-            Open the flow you need.
-          </h2>
-          <div className="mt-6 grid gap-3">
+      {/* Mode strip */}
+      <section className="mt-7">
+        <p className="section-kicker">Game modes</p>
+        <div className="mt-3 flex flex-wrap gap-2">
+          {modeEntries.map(([value, label], i) => (
             <Link
+              key={value}
               href="/quiz"
-              className="rounded-[1.35rem] border border-white/8 bg-black/15 px-4 py-4 text-white transition hover:bg-black/30"
+              className="flex items-center gap-2.5 rounded-full border border-border bg-card px-5 py-2.5 text-sm font-semibold text-foreground transition-all hover:border-primary/50 hover:bg-primary/8 hover:text-primary"
             >
-              <strong className="block">Start a new quiz session</strong>
-              <span className="mt-1 block text-sm text-muted-foreground">
-                Full quiz interface with lifeline and score tracking.
+              <span className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-muted text-[0.65rem] font-bold text-muted-foreground">
+                {i + 1}
               </span>
+              {label}
             </Link>
-            <Link
-              href="/leaderboard"
-              className="rounded-[1.35rem] border border-white/8 bg-black/15 px-4 py-4 text-white transition hover:bg-black/30"
-            >
-              <strong className="block">Open leaderboard</strong>
-              <span className="mt-1 block text-sm text-muted-foreground">
-                View daily and all-time top runs.
-              </span>
-            </Link>
-            <Link
-              href={session ? "/profile/settings" : "/sign-in"}
-              className="rounded-[1.35rem] border border-white/8 bg-black/15 px-4 py-4 text-white transition hover:bg-black/30"
-            >
-              <strong className="block">
-                {session ? "Manage profile" : "Sign in"}
-              </strong>
-              <span className="mt-1 block text-sm text-muted-foreground">
-                {session
-                  ? "Update identity and session preferences."
-                  : "Authenticate to persist leaderboard runs."}
-              </span>
-            </Link>
-          </div>
+          ))}
         </div>
+      </section>
 
+      {/* Leaderboard preview + CTA */}
+      <section className="mt-8 grid gap-5 lg:grid-cols-[1.4fr_0.6fr]">
         <div className="frame-panel-muted px-5 py-6 sm:px-6">
-          <div className="section-kicker">Leaderboard preview</div>
-          <h2 className="mt-3 font-heading text-3xl text-white">
-            Top all-time runs
+          <div className="section-kicker">Top runs</div>
+          <h2 className="mt-2 font-heading text-2xl text-foreground">
+            All-time leaderboard
           </h2>
           <div className="mt-5 grid gap-2">
             {leaderboardSnapshot.allTime.slice(0, 5).map((entry, index) => (
               <div
                 key={`${entry.userId}-${entry.createdAt}-${index}`}
-                className="flex items-center justify-between rounded-2xl border border-white/8 bg-black/15 px-4 py-3"
+                className="flex items-center justify-between rounded-xl border border-border bg-card px-4 py-3"
               >
-                <span className="text-sm text-white">
-                  {index + 1}. {entry.name ?? "Anonymous"}
-                </span>
-                <strong className="text-sm text-secondary">
+                <div className="flex items-center gap-3">
+                  <span className="inline-flex h-7 w-7 items-center justify-center rounded-lg bg-primary/10 text-xs font-bold text-primary">
+                    {index + 1}
+                  </span>
+                  <span className="text-sm font-medium text-foreground">
+                    {entry.name ?? "Anonymous"}
+                  </span>
+                </div>
+                <strong className="text-sm font-bold text-foreground">
                   {entry.score} pts
                 </strong>
               </div>
             ))}
-            {leaderboardSnapshot.allTime.length === 0 ? (
-              <div className="rounded-2xl border border-white/8 bg-black/15 px-4 py-3 text-sm text-muted-foreground">
+            {leaderboardSnapshot.allTime.length === 0 && (
+              <div className="rounded-xl border border-border bg-card px-4 py-4 text-sm text-muted-foreground">
                 No runs recorded yet.
               </div>
-            ) : null}
+            )}
           </div>
+          <Link
+            href="/leaderboard"
+            className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-primary hover:text-primary/80"
+          >
+            View full leaderboard <span aria-hidden>→</span>
+          </Link>
+        </div>
+
+        <div className="frame-panel px-5 py-6 sm:px-6">
+          {session ? (
+            <>
+              <div className="section-kicker">Welcome back</div>
+              <h3 className="mt-2 font-heading text-xl text-foreground">
+                {session.user.name ?? "Player"}
+              </h3>
+              <p className="mt-2 text-sm leading-6 text-muted-foreground">
+                Your runs are tracked and ranked on the leaderboard.
+              </p>
+              <Button asChild className="mt-5 w-full" size="lg">
+                <Link href="/quiz">Start a round</Link>
+              </Button>
+              <Button asChild className="mt-2 w-full" size="lg" variant="outline">
+                <Link href="/profile/settings">Your profile</Link>
+              </Button>
+            </>
+          ) : (
+            <>
+              <div className="section-kicker">Jump in</div>
+              <h3 className="mt-2 font-heading text-xl text-foreground">
+                No account needed.
+              </h3>
+              <p className="mt-2 text-sm leading-6 text-muted-foreground">
+                Play as a guest or sign in to persist your scores.
+              </p>
+              <Button asChild className="mt-5 w-full" size="lg">
+                <Link href="/quiz">Play as guest</Link>
+              </Button>
+              <Button
+                asChild
+                className="mt-2 w-full"
+                size="lg"
+                variant="outline"
+              >
+                <Link href="/sign-in">Sign in</Link>
+              </Button>
+            </>
+          )}
         </div>
       </section>
     </SiteShell>

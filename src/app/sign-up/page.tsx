@@ -35,7 +35,7 @@ export default async function SignUpPage() {
 
         <div className="frame-panel-muted px-5 py-6 sm:px-6">
           <div className="section-kicker">Current access</div>
-          <h2 className="mt-3 font-heading text-3xl text-white">
+          <h2 className="mt-3 font-heading text-3xl text-foreground">
             {flags.authConfigured
               ? "Google auth is available."
               : "Auth provider is not configured."}

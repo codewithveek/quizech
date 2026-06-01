@@ -277,7 +277,7 @@ export function QuizLaunchpad({ isSignedIn }: QuizLaunchpadProps) {
     <div className="grid gap-5 lg:grid-cols-[0.9fr_1.1fr]">
       <section className="frame-panel px-5 py-6 sm:px-6">
         <div className="section-kicker">Launchpad</div>
-        <h3 className="mt-3 font-heading text-3xl leading-tight text-white">
+        <h3 className="mt-3 font-heading text-3xl leading-tight text-foreground">
           Configure and start.
         </h3>
         <p className="mt-3 text-sm leading-7 text-muted-foreground">
@@ -292,13 +292,13 @@ export function QuizLaunchpad({ isSignedIn }: QuizLaunchpadProps) {
                 className={cn(
                   "quiz-option px-4 py-4 text-left",
                   mode === value &&
-                    "border-primary/40 bg-primary/14 shadow-[0_18px_36px_oklch(0.06_0.01_255/0.18)]"
+                    "border-primary/50 bg-primary/8 shadow-[0_4px_16px_oklch(0.62_0.185_36/0.14)]"
                 )}
                 type="button"
                 onClick={() => setMode(value)}
               >
                 <div className="section-kicker">Mode</div>
-                <strong className="mt-2 block text-base text-white">
+                <strong className="mt-2 block text-base text-foreground">
                   {label}
                 </strong>
               </button>
@@ -309,7 +309,7 @@ export function QuizLaunchpad({ isSignedIn }: QuizLaunchpadProps) {
             <label className="grid gap-2 text-sm">
               <span className="section-kicker">Category</span>
               <select
-                className="rounded-[1.2rem] border border-white/10 bg-black/20 px-4 py-3 text-white outline-none focus:border-primary/40"
+                className="rounded-xl border border-border bg-muted px-4 py-3 text-foreground outline-none focus:border-primary/60"
                 value={category}
                 onChange={(event) =>
                   setCategory(event.target.value as CategorySlug)
@@ -328,7 +328,7 @@ export function QuizLaunchpad({ isSignedIn }: QuizLaunchpadProps) {
             <label className="grid gap-2 text-sm">
               <span className="section-kicker">Alphabet letter</span>
               <input
-                className="rounded-[1.2rem] border border-white/10 bg-black/20 px-4 py-3 text-white outline-none focus:border-primary/40"
+                className="rounded-xl border border-border bg-muted px-4 py-3 text-foreground outline-none focus:border-primary/60"
                 maxLength={1}
                 placeholder="H"
                 value={alphabetLetter}
@@ -363,7 +363,7 @@ export function QuizLaunchpad({ isSignedIn }: QuizLaunchpadProps) {
             </div>
             <div>
               <div className="section-kicker">Wrap-up</div>
-              <h3 className="mt-3 font-heading text-3xl text-white">
+              <h3 className="mt-3 font-heading text-3xl text-foreground">
                 Session complete.
               </h3>
               <p className="mt-3 max-w-2xl text-sm leading-7 text-muted-foreground">
@@ -375,15 +375,15 @@ export function QuizLaunchpad({ isSignedIn }: QuizLaunchpadProps) {
               </p>
             </div>
             <div className="grid gap-3 sm:grid-cols-2">
-              <div className="rounded-[1.35rem] border border-white/8 bg-black/15 px-4 py-4">
+              <div className="rounded-2xl border border-border bg-muted px-4 py-4">
                 <div className="section-kicker">Questions cleared</div>
-                <strong className="mt-2 block text-2xl text-white">
+                <strong className="mt-2 block text-2xl text-foreground">
                   {state.completion.questionsAnswered}
                 </strong>
               </div>
-              <div className="rounded-[1.35rem] border border-white/8 bg-black/15 px-4 py-4">
+              <div className="rounded-2xl border border-border bg-muted px-4 py-4">
                 <div className="section-kicker">Leaderboard status</div>
-                <strong className="mt-2 block text-xl text-white">
+                <strong className="mt-2 block text-xl text-foreground">
                   {state.completion.savedToLeaderboard
                     ? "Recorded"
                     : "Guest-only"}
@@ -405,7 +405,7 @@ export function QuizLaunchpad({ isSignedIn }: QuizLaunchpadProps) {
 
             <div>
               <div className="section-kicker">Question live</div>
-              <h3 className="mt-3 font-heading text-3xl leading-tight text-white">
+              <h3 className="mt-3 font-heading text-3xl leading-tight text-foreground">
                 {state.question.question}
               </h3>
               <p className="mt-3 text-sm leading-7 text-muted-foreground">
@@ -421,7 +421,7 @@ export function QuizLaunchpad({ isSignedIn }: QuizLaunchpadProps) {
               {state.question.options.map((option) => (
                 <button
                   key={option}
-                  className="quiz-option px-4 py-4 text-left text-sm font-medium text-white"
+                  className="quiz-option px-4 py-4 text-left text-sm font-medium text-foreground"
                   disabled={state.busy || Boolean(state.answerResult)}
                   type="button"
                   onClick={() => void handleAnswer(option)}
@@ -432,20 +432,20 @@ export function QuizLaunchpad({ isSignedIn }: QuizLaunchpadProps) {
             </div>
 
             {state.hint ? (
-              <div className="rounded-[1.35rem] border border-accent/30 bg-accent/12 px-4 py-4">
+              <div className="rounded-2xl border border-accent/30 bg-accent/8 px-4 py-4">
                 <div className="section-kicker">Lifeline clue</div>
-                <p className="mt-2 text-sm leading-7 text-white">
+                <p className="mt-2 text-sm leading-7 text-foreground">
                   {state.hint}
                 </p>
               </div>
             ) : null}
 
             {state.answerResult ? (
-              <div className="rounded-[1.35rem] border border-primary/24 bg-primary/12 px-4 py-4">
+              <div className="rounded-2xl border border-primary/25 bg-primary/8 px-4 py-4">
                 <div className="section-kicker">
                   {state.answerResult.correct ? "Correct" : "Not quite"}
                 </div>
-                <p className="mt-2 text-sm leading-7 text-white">
+                <p className="mt-2 text-sm leading-7 text-foreground">
                   Correct answer: {state.answerResult.correctAnswer}. Points
                   earned: {state.answerResult.pointsEarned}.
                 </p>
@@ -488,7 +488,7 @@ export function QuizLaunchpad({ isSignedIn }: QuizLaunchpadProps) {
             </Badge>
             <div>
               <div className="section-kicker">Round panel</div>
-              <h3 className="mt-3 font-heading text-3xl leading-tight text-white">
+              <h3 className="mt-3 font-heading text-3xl leading-tight text-foreground">
                 Waiting for session start.
               </h3>
               <p className="mt-3 max-w-2xl text-sm leading-7 text-muted-foreground">
@@ -496,17 +496,17 @@ export function QuizLaunchpad({ isSignedIn }: QuizLaunchpadProps) {
               </p>
             </div>
             <div className="grid gap-3 sm:grid-cols-3">
-              <div className="rounded-[1.35rem] border border-white/8 bg-black/15 px-4 py-4">
+              <div className="rounded-2xl border border-border bg-muted px-4 py-4">
                 <div className="section-kicker">Timer</div>
-                <strong className="mt-2 block text-white">Per question</strong>
+                <strong className="mt-2 block text-foreground">Per question</strong>
               </div>
-              <div className="rounded-[1.35rem] border border-white/8 bg-black/15 px-4 py-4">
+              <div className="rounded-2xl border border-border bg-muted px-4 py-4">
                 <div className="section-kicker">Support</div>
-                <strong className="mt-2 block text-white">One lifeline</strong>
+                <strong className="mt-2 block text-foreground">One lifeline</strong>
               </div>
-              <div className="rounded-[1.35rem] border border-white/8 bg-black/15 px-4 py-4">
+              <div className="rounded-2xl border border-border bg-muted px-4 py-4">
                 <div className="section-kicker">Persistence</div>
-                <strong className="mt-2 block text-white">
+                <strong className="mt-2 block text-foreground">
                   {isSignedIn ? "Saved run" : "Guest run"}
                 </strong>
               </div>
@@ -515,7 +515,7 @@ export function QuizLaunchpad({ isSignedIn }: QuizLaunchpadProps) {
         )}
 
         {state.error ? (
-          <div className="mt-4 rounded-[1.35rem] border border-destructive/28 bg-destructive/14 px-4 py-4 text-sm text-white">
+          <div className="mt-4 rounded-2xl border border-destructive/28 bg-destructive/8 px-4 py-4 text-sm text-foreground">
             <div className="section-kicker">Round interrupted</div>
             <p className="mt-2 leading-7">{state.error}</p>
           </div>

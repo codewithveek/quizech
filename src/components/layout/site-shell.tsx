@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { BrainCircuit, Trophy, UserRound } from "lucide-react";
+import { BrainCircuit } from "lucide-react";
 import type { AuthenticatedUser } from "@/types";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -37,62 +37,70 @@ interface SiteShellProps {
 
 export function SiteShell({ children, currentPath, user }: SiteShellProps) {
   return (
-    <div className="app-shell pb-20">
-      <header className="sticky top-4 z-30 px-4 pt-4">
-        <div className="frame-panel mx-auto flex w-[min(1200px,calc(100%-2rem))] flex-col gap-4 px-5 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
-          <Link href="/" className="flex items-center gap-4">
-            <span className="inline-flex h-12 w-12 items-center justify-center rounded-[1.1rem] bg-primary text-primary-foreground shadow-[0_16px_28px_oklch(0.08_0.01_255/0.3)]">
+    <div className="app-shell pb-24">
+      <header className="sticky top-0 z-30 border-b border-border bg-card/95 backdrop-blur-md">
+        <div className="mx-auto flex w-[min(1200px,calc(100%-2rem))] items-center justify-between px-4 py-3.5 sm:px-0">
+          <Link href="/" className="flex shrink-0 items-center gap-3">
+            <span className="inline-flex h-10 w-10 items-center justify-center rounded-[0.875rem] bg-primary text-primary-foreground shadow-[0_6px_20px_oklch(0.62_0.185_36/0.35)]">
               <BrainCircuit className="h-5 w-5" />
             </span>
-            <span>
-              <strong className="block font-heading text-xl tracking-[-0.04em] text-white">
-                QuizSpin
-              </strong>
-            </span>
+            <strong className="font-heading text-xl tracking-[-0.04em] text-foreground">
+              QuizSpin
+            </strong>
           </Link>
 
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-            <nav className="flex flex-wrap gap-2">
-              {navigation.map((item) => (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  className={cn(
-                    "rounded-full px-4 py-2 text-sm font-medium transition-colors",
-                    isActivePath(currentPath, item.href)
-                      ? "bg-white/12 text-white"
-                      : "text-muted-foreground hover:text-white"
-                  )}
-                >
-                  {item.label}
-                </Link>
-              ))}
-            </nav>
-
-            {user ? (
+          <nav className="hidden items-center gap-1 sm:flex">
+            {navigation.map((item) => (
               <Link
-                href="/profile/settings"
-                className="inline-flex items-center gap-3 rounded-full border border-white/8 bg-black/15 px-3.5 py-2.5"
+                key={item.href}
+                href={item.href}
+                className={cn(
+                  "rounded-full px-4 py-2 text-sm font-medium transition-colors",
+                  isActivePath(currentPath, item.href)
+                    ? "bg-primary/10 font-semibold text-primary"
+                    : "text-muted-foreground hover:bg-muted hover:text-foreground"
+                )}
               >
-                <span className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-accent/20 font-semibold text-accent">
-                  {getInitials(user)}
-                </span>
-                <span className="min-w-0">
-                  <strong className="block truncate text-sm text-white">
-                    {user.name ?? user.email ?? "Signed in"}
-                  </strong>
-                  <span className="block truncate text-xs text-muted-foreground">
-                    Active player profile
-                  </span>
-                </span>
+                {item.label}
               </Link>
-            ) : (
-              <Button asChild variant="secondary" size="sm">
-                <Link href="/sign-in">Sign in</Link>
-              </Button>
-            )}
-          </div>
+            ))}
+          </nav>
+
+          {user ? (
+            <Link
+              href="/profile/settings"
+              className="inline-flex items-center gap-2 rounded-full border border-border bg-muted px-3 py-2 transition-colors hover:border-primary/40 hover:bg-primary/5"
+            >
+              <span className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-primary/15 text-sm font-semibold text-primary">
+                {getInitials(user)}
+              </span>
+              <span className="hidden max-w-[100px] truncate text-sm font-medium text-foreground sm:block">
+                {user.name ?? user.email ?? "Player"}
+              </span>
+            </Link>
+          ) : (
+            <Button asChild size="sm">
+              <Link href="/sign-in">Sign in</Link>
+            </Button>
+          )}
         </div>
+
+        <nav className="flex items-center gap-1 overflow-x-auto px-4 pb-3 sm:hidden">
+          {navigation.map((item) => (
+            <Link
+              key={item.href}
+              href={item.href}
+              className={cn(
+                "shrink-0 rounded-full px-4 py-2 text-sm font-medium transition-colors",
+                isActivePath(currentPath, item.href)
+                  ? "bg-primary/10 font-semibold text-primary"
+                  : "text-muted-foreground hover:text-foreground"
+              )}
+            >
+              {item.label}
+            </Link>
+          ))}
+        </nav>
       </header>
 
       <main className="mx-auto w-[min(1200px,calc(100%-2rem))] px-4 pt-8 sm:px-0 lg:pt-10">

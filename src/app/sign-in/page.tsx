@@ -38,7 +38,7 @@ export default async function SignInPage() {
 
         <div className="frame-panel-muted px-5 py-6 sm:px-6">
           <div className="section-kicker">Player access</div>
-          <h2 className="mt-3 font-heading text-3xl text-white">
+          <h2 className="mt-3 font-heading text-3xl text-foreground">
             {flags.authConfigured
               ? "Google sign-in is enabled."
               : "Auth provider is not configured."}

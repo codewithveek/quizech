@@ -28,19 +28,19 @@ function LeaderboardTable({
   return (
     <section className="frame-panel-muted overflow-hidden px-5 py-5 sm:px-6">
       <div className="section-kicker">Leaderboard slice</div>
-      <h2 className="mt-3 font-heading text-3xl text-white">{title}</h2>
+      <h2 className="mt-3 font-heading text-3xl text-foreground">{title}</h2>
       <p className="mt-2 text-sm leading-7 text-muted-foreground">
         {description}
       </p>
 
       {rows.length === 0 ? (
-        <div className="mt-5 rounded-[1.35rem] border border-white/8 bg-black/15 px-4 py-5 text-sm leading-7 text-muted-foreground">
+          <div className="mt-5 rounded-2xl border border-border bg-card px-4 py-5 text-sm leading-7 text-muted-foreground">
           No ranked runs yet.
         </div>
       ) : (
-        <div className="mt-5 overflow-x-auto rounded-[1.35rem] border border-white/8 bg-black/15">
-          <table className="min-w-full border-collapse text-left text-sm text-white">
-            <thead className="border-b border-white/8 text-xs uppercase tracking-[0.22em] text-muted-foreground">
+          <div className="mt-5 overflow-x-auto rounded-2xl border border-border bg-card">
+          <table className="min-w-full border-collapse text-left text-sm text-foreground">
+            <thead className="border-b border-border text-xs uppercase tracking-[0.22em] text-muted-foreground">
               <tr>
                 <th className="px-4 py-4 font-medium">Rank</th>
                 <th className="px-4 py-4 font-medium">Player</th>
@@ -53,10 +53,10 @@ function LeaderboardTable({
               {rows.map((entry, index) => (
                 <tr
                   key={`${entry.userId}-${entry.createdAt}-${index}`}
-                  className="border-b border-white/6 last:border-none"
+                  className="border-b border-border last:border-none"
                 >
                   <td className="px-4 py-4">
-                    <span className="inline-flex h-9 w-9 items-center justify-center rounded-2xl bg-secondary/18 font-semibold text-secondary">
+                    <span className="inline-flex h-9 w-9 items-center justify-center rounded-2xl bg-primary/10 font-semibold text-primary">
                       {index + 1}
                     </span>
                   </td>
@@ -104,21 +104,21 @@ export default async function LeaderboardPage() {
             Daily and all-time results for completed quiz sessions.
           </p>
           <div className="mt-6 grid gap-3 sm:grid-cols-3">
-            <div className="rounded-[1.35rem] border border-white/8 bg-black/15 px-4 py-4">
+            <div className="rounded-2xl border border-border bg-muted px-4 py-4">
               <div className="section-kicker">All-time</div>
-              <strong className="mt-2 block text-2xl text-white">
+              <strong className="mt-2 block text-2xl text-foreground">
                 {snapshot.allTime.length}
               </strong>
             </div>
-            <div className="rounded-[1.35rem] border border-white/8 bg-black/15 px-4 py-4">
+            <div className="rounded-2xl border border-border bg-muted px-4 py-4">
               <div className="section-kicker">Today</div>
-              <strong className="mt-2 block text-2xl text-white">
+              <strong className="mt-2 block text-2xl text-foreground">
                 {snapshot.daily.length}
               </strong>
             </div>
-            <div className="rounded-[1.35rem] border border-white/8 bg-black/15 px-4 py-4">
+            <div className="rounded-2xl border border-border bg-muted px-4 py-4">
               <div className="section-kicker">Current mode</div>
-              <strong className="mt-2 block text-xl text-white">
+              <strong className="mt-2 block text-xl text-foreground">
                 {session ? "Signed in" : "Guest"}
               </strong>
             </div>
@@ -127,7 +127,7 @@ export default async function LeaderboardPage() {
 
         <div className="frame-panel-muted px-5 py-6 sm:px-6">
           <div className="section-kicker">Spotlight</div>
-          <h2 className="mt-3 font-heading text-3xl text-white">
+          <h2 className="mt-3 font-heading text-3xl text-foreground">
             Current top entries
           </h2>
 
@@ -136,7 +136,7 @@ export default async function LeaderboardPage() {
               {spotlight.map((entry, index) => (
                 <div
                   key={`${entry.userId}-${entry.createdAt}-${index}`}
-                  className="rounded-[1.35rem] border border-white/8 bg-black/15 px-4 py-4"
+                  className="rounded-2xl border border-border bg-muted px-4 py-4"
                 >
                   <div className="flex items-center justify-between gap-4">
                     <div className="flex items-center gap-3">
@@ -144,7 +144,7 @@ export default async function LeaderboardPage() {
                         {index + 1}
                       </span>
                       <div>
-                        <strong className="block text-white">
+                        <strong className="block text-foreground">
                           {entry.name ?? "Unclaimed run"}
                         </strong>
                         <span className="text-sm text-muted-foreground">
@@ -152,7 +152,7 @@ export default async function LeaderboardPage() {
                         </span>
                       </div>
                     </div>
-                    <span className="text-base font-semibold text-white">
+                    <span className="text-base font-semibold text-foreground">
                       {entry.score} pts
                     </span>
                   </div>
