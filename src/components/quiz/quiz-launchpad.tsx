@@ -1,14 +1,19 @@
 "use client";
 
-import { useState } from "react";
-import { ArrowRight, Sparkles, WandSparkles } from "lucide-react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
+import {
+  ArrowRight,
+  CheckCircle2,
+  LoaderCircle,
+  RotateCw,
+  WandSparkles,
+} from "lucide-react";
 import {
   CATEGORY_OPTIONS,
   GAME_MODE_LABELS,
   SESSION_BATCH_SIZE,
 } from "@/config/game";
 import type { CategorySlug, SessionMode } from "@/types";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
@@ -60,6 +65,8 @@ interface QuizState {
   completion: CompletionResponse | null;
 }
 
+type SpinPhase = "idle" | "ready" | "spinning";
+
 const initialState: QuizState = {
   busy: false,
   error: null,
@@ -72,6 +79,11 @@ const initialState: QuizState = {
   lifelineUsed: false,
   completion: null,
 };
+
+const TIMER_UPDATE_INTERVAL_MS = 100;
+const SPIN_DURATION_MS = 1600;
+const TIMER_RING_RADIUS = 52;
+const TIMER_RING_CIRCUMFERENCE = 2 * Math.PI * TIMER_RING_RADIUS;
 
 async function requestJson<T>(input: RequestInfo, init?: RequestInit) {
   const response = await fetch(input, {
@@ -99,18 +111,87 @@ async function requestJson<T>(input: RequestInfo, init?: RequestInit) {
   return payload as T;
 }
 
-interface QuizLaunchpadProps {
-  isSignedIn: boolean;
+function getOptionClass(
+  option: string,
+  selectedOption: string | null,
+  answerResult: AnswerResponse | null
+) {
+  if (!answerResult) {
+    return cn(
+      "quiz-option px-4 py-4 text-left text-sm font-medium text-foreground",
+      selectedOption === option &&
+        "border-primary bg-primary/8 shadow-[0_12px_28px_oklch(0.62_0.185_36_/_0.16)]"
+    );
+  }
+
+  if (option === answerResult.correctAnswer) {
+    return "quiz-option border-accent/35 bg-accent/10 px-4 py-4 text-left text-sm font-medium text-foreground shadow-none";
+  }
+
+  if (!answerResult.correct && option === selectedOption) {
+    return "quiz-option border-destructive/35 bg-destructive/10 px-4 py-4 text-left text-sm font-medium text-foreground shadow-none";
+  }
+
+  return "quiz-option px-4 py-4 text-left text-sm font-medium text-muted-foreground shadow-none";
 }
 
-export function QuizLaunchpad({ isSignedIn }: QuizLaunchpadProps) {
+export function QuizLaunchpad() {
   const [mode, setMode] = useState<SessionMode>("category");
   const [category, setCategory] = useState<CategorySlug>("nigeria");
   const [alphabetLetter, setAlphabetLetter] = useState("");
   const [state, setState] = useState<QuizState>(initialState);
+  const [selectedOption, setSelectedOption] = useState<string | null>(null);
+  const [timeRemainingMs, setTimeRemainingMs] = useState(0);
+  const [questionStartedAt, setQuestionStartedAt] = useState<number | null>(
+    null
+  );
+  const [spinPhase, setSpinPhase] = useState<SpinPhase>("idle");
+  const spinTimeoutRef = useRef<number | null>(null);
 
   const needsAlphabet = mode === "alphabet";
   const needsCategory = mode === "category" || mode === "speed";
+
+  useEffect(() => {
+    return () => {
+      if (spinTimeoutRef.current) {
+        window.clearTimeout(spinTimeoutRef.current);
+      }
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!state.question || state.answerResult || state.completion) {
+      return;
+    }
+
+    if (questionStartedAt === null) {
+      return;
+    }
+
+    const timeLimitMs = state.question.timeLimit * 1000;
+
+    const syncTime = () => {
+      setTimeRemainingMs(
+        Math.max(timeLimitMs - (Date.now() - questionStartedAt), 0)
+      );
+    };
+
+    syncTime();
+
+    const intervalId = window.setInterval(syncTime, TIMER_UPDATE_INTERVAL_MS);
+
+    return () => {
+      window.clearInterval(intervalId);
+    };
+  }, [questionStartedAt, state.answerResult, state.completion, state.question]);
+
+  function resetRound() {
+    setState(initialState);
+    setSelectedOption(null);
+    setTimeRemainingMs(0);
+    setQuestionStartedAt(null);
+    setSpinPhase("idle");
+  }
 
   async function loadNextQuestion(sessionId: string) {
     const payload = await requestJson<QuestionResponse | { done: true }>(
@@ -136,6 +217,10 @@ export function QuizLaunchpad({ isSignedIn }: QuizLaunchpadProps) {
         hint: null,
         completion,
       }));
+      setSelectedOption(null);
+      setTimeRemainingMs(0);
+      setQuestionStartedAt(null);
+      setSpinPhase("idle");
       return;
     }
 
@@ -146,9 +231,13 @@ export function QuizLaunchpad({ isSignedIn }: QuizLaunchpadProps) {
       hint: null,
       completion: null,
     }));
+    setSelectedOption(null);
+    setTimeRemainingMs(payload.timeLimit * 1000);
+    setQuestionStartedAt(Date.now());
+    setSpinPhase("idle");
   }
 
-  async function handleStart(event: React.FormEvent<HTMLFormElement>) {
+  async function handleStart(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
 
     const letter = alphabetLetter.trim().slice(0, 1).toUpperCase();
@@ -166,6 +255,10 @@ export function QuizLaunchpad({ isSignedIn }: QuizLaunchpadProps) {
       lifelineUsed: false,
       completion: null,
     }));
+    setSelectedOption(null);
+    setTimeRemainingMs(0);
+    setQuestionStartedAt(null);
+    setSpinPhase("idle");
 
     try {
       const session = await requestJson<StartSessionResponse>(
@@ -197,21 +290,26 @@ export function QuizLaunchpad({ isSignedIn }: QuizLaunchpadProps) {
     }
   }
 
-  async function handleAnswer(selectedOption: string) {
-    if (!state.sessionId || !state.question) {
+  async function handleAnswer() {
+    if (!state.sessionId || !state.question || !selectedOption) {
       return;
     }
 
     setState((current) => ({ ...current, busy: true, error: null }));
 
     try {
+      const timeLimitMs = state.question.timeLimit * 1000;
+      const elapsedMs = questionStartedAt
+        ? Math.min(timeLimitMs, Math.max(Date.now() - questionStartedAt, 0))
+        : Math.round(timeLimitMs / 2);
+
       const result = await requestJson<AnswerResponse>(
         `/api/session/${state.sessionId}/answer`,
         {
           method: "POST",
           body: JSON.stringify({
             selectedOption,
-            timeTakenMs: Math.round(state.question.timeLimit * 500),
+            timeTakenMs: elapsedMs,
           }),
         }
       );
@@ -222,6 +320,7 @@ export function QuizLaunchpad({ isSignedIn }: QuizLaunchpadProps) {
         totalScore: result.totalScore,
         questionsAnswered: result.questionNumber,
       }));
+      setSpinPhase("ready");
     } catch (error) {
       setState((current) => ({
         ...current,
@@ -233,6 +332,34 @@ export function QuizLaunchpad({ isSignedIn }: QuizLaunchpadProps) {
     } finally {
       setState((current) => ({ ...current, busy: false }));
     }
+  }
+
+  async function handleSpinNextQuestion() {
+    if (!state.sessionId || !state.answerResult || spinPhase === "spinning") {
+      return;
+    }
+
+    setSpinPhase("spinning");
+    setState((current) => ({ ...current, busy: true, error: null }));
+
+    spinTimeoutRef.current = window.setTimeout(() => {
+      void (async () => {
+        try {
+          await loadNextQuestion(state.sessionId as string);
+        } catch (error) {
+          setState((current) => ({
+            ...current,
+            error:
+              error instanceof Error
+                ? error.message
+                : "Unable to load the next question.",
+          }));
+        } finally {
+          setSpinPhase("idle");
+          setState((current) => ({ ...current, busy: false }));
+        }
+      })();
+    }, SPIN_DURATION_MS);
   }
 
   async function handleLifeline() {
@@ -273,32 +400,68 @@ export function QuizLaunchpad({ isSignedIn }: QuizLaunchpadProps) {
     string
   ][];
 
-  return (
-    <div className="grid gap-5 lg:grid-cols-[0.9fr_1.1fr]">
-      <section className="frame-panel px-5 py-6 sm:px-6">
-        <div className="section-kicker">Launchpad</div>
-        <h3 className="mt-3 font-heading text-3xl leading-tight text-foreground">
-          Configure and start.
-        </h3>
-        <p className="mt-3 text-sm leading-7 text-muted-foreground">
-          Choose mode and optional filters, then start a session.
-        </p>
+  const showSetup = !state.sessionId && !state.question && !state.completion;
+  const currentQuestionNumber = state.question?.questionNumber ?? 1;
+  const progressItems = Array.from(
+    { length: SESSION_BATCH_SIZE },
+    (_, index) => {
+      const segmentNumber = index + 1;
+      const completedCount = state.completion
+        ? state.completion.questionsAnswered
+        : state.answerResult
+        ? state.answerResult.questionNumber
+        : state.question
+        ? state.question.questionNumber - 1
+        : 0;
 
-        <form className="mt-6 grid gap-5" onSubmit={handleStart}>
-          <div className="grid gap-3 sm:grid-cols-2">
+      return {
+        segmentNumber,
+        isComplete: segmentNumber <= completedCount,
+        isCurrent:
+          Boolean(state.question) &&
+          !state.answerResult &&
+          segmentNumber === currentQuestionNumber,
+      };
+    }
+  );
+  const timerSeconds = state.question ? Math.ceil(timeRemainingMs / 1000) : 0;
+  const timerProgress = state.question
+    ? Math.max(
+        0,
+        Math.min(timeRemainingMs / (state.question.timeLimit * 1000), 1)
+      )
+    : 0;
+  const timerStrokeOffset = TIMER_RING_CIRCUMFERENCE * (1 - timerProgress);
+
+  if (showSetup) {
+    return (
+      <section className="frame-panel overflow-hidden">
+        <div className="bg-primary px-5 py-6 text-primary-foreground sm:px-7">
+          <div className="text-xs font-semibold uppercase tracking-[0.22em] text-primary-foreground/72">
+            QuizSpin
+          </div>
+          <h1 className="display-copy mt-3 text-4xl sm:text-5xl">
+            Choose your round.
+          </h1>
+        </div>
+
+        <form
+          className="grid gap-8 px-5 py-6 sm:px-7 sm:py-7"
+          onSubmit={handleStart}
+        >
+          <div className="grid gap-3 lg:grid-cols-4">
             {modeEntries.map(([value, label]) => (
               <button
                 key={value}
                 className={cn(
-                  "quiz-option px-4 py-4 text-left",
+                  "quiz-option min-h-28 px-4 py-4 text-left",
                   mode === value &&
-                    "border-primary/50 bg-primary/8 shadow-[0_4px_16px_oklch(0.62_0.185_36/0.14)]"
+                    "border-primary bg-primary/8 shadow-[0_12px_30px_oklch(0.62_0.185_36/0.18)]"
                 )}
                 type="button"
                 onClick={() => setMode(value)}
               >
-                <div className="section-kicker">Mode</div>
-                <strong className="mt-2 block text-base text-foreground">
+                <strong className="block text-lg text-foreground">
                   {label}
                 </strong>
               </button>
@@ -306,29 +469,31 @@ export function QuizLaunchpad({ isSignedIn }: QuizLaunchpadProps) {
           </div>
 
           {needsCategory ? (
-            <label className="grid gap-2 text-sm">
-              <span className="section-kicker">Category</span>
-              <select
-                className="rounded-xl border border-border bg-muted px-4 py-3 text-foreground outline-none focus:border-primary/60"
-                value={category}
-                onChange={(event) =>
-                  setCategory(event.target.value as CategorySlug)
-                }
-              >
-                {CATEGORY_OPTIONS.map((option) => (
-                  <option key={option.slug} value={option.slug}>
+            <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+              {CATEGORY_OPTIONS.map((option) => (
+                <button
+                  key={option.slug}
+                  className={cn(
+                    "quiz-option min-h-32 px-5 py-5 text-left",
+                    category === option.slug &&
+                      "border-primary bg-primary/8 shadow-[0_12px_30px_oklch(0.62_0.185_36/0.18)]"
+                  )}
+                  type="button"
+                  onClick={() => setCategory(option.slug)}
+                >
+                  <strong className="block text-xl leading-tight text-foreground">
                     {option.label}
-                  </option>
-                ))}
-              </select>
-            </label>
+                  </strong>
+                </button>
+              ))}
+            </div>
           ) : null}
 
           {needsAlphabet ? (
-            <label className="grid gap-2 text-sm">
-              <span className="section-kicker">Alphabet letter</span>
+            <label className="grid max-w-xs gap-2 text-sm">
+              <span className="section-kicker">Letter</span>
               <input
-                className="rounded-xl border border-border bg-muted px-4 py-3 text-foreground outline-none focus:border-primary/60"
+                className="rounded-[1.15rem] border border-border bg-muted px-4 py-3 text-lg font-semibold uppercase text-foreground outline-none transition-colors focus:border-primary"
                 maxLength={1}
                 placeholder="H"
                 value={alphabetLetter}
@@ -337,201 +502,274 @@ export function QuizLaunchpad({ isSignedIn }: QuizLaunchpadProps) {
             </label>
           ) : null}
 
-          <Button disabled={state.busy} size="lg" type="submit">
-            {state.busy ? "Spinning up the run..." : "Start live round"}
-            <ArrowRight className="h-4 w-4" />
-          </Button>
+          <div className="flex flex-wrap items-center gap-3">
+            <Button disabled={state.busy} size="lg" type="submit">
+              {state.busy ? "Starting..." : "Start round"}
+              <ArrowRight className="h-4 w-4" />
+            </Button>
+            {state.error ? (
+              <p className="text-sm font-medium text-destructive">
+                {state.error}
+              </p>
+            ) : null}
+          </div>
         </form>
-
-        <div className="mt-5 flex flex-wrap gap-2">
-          <Badge variant="outline">{SESSION_BATCH_SIZE} questions queued</Badge>
-          <Badge variant="outline">One lifeline per run</Badge>
-          <Badge variant="outline">
-            {isSignedIn ? "Leaderboard-ready" : "Guest mode open"}
-          </Badge>
-        </div>
       </section>
+    );
+  }
 
-      <section className="frame-panel-muted px-5 py-6 sm:px-6">
+  return (
+    <section className="frame-panel overflow-hidden">
+      <div className="bg-primary px-5 py-5 text-primary-foreground sm:px-7 sm:py-6">
+        <div className="flex items-start justify-between gap-4">
+          <div>
+            <div className="text-xs font-semibold uppercase tracking-[0.22em] text-primary-foreground/72">
+              {state.completion
+                ? "Round complete"
+                : state.question?.category ?? "QuizSpin"}
+            </div>
+            {state.completion ? (
+              <h2 className="display-copy mt-3 text-4xl sm:text-5xl">
+                {state.completion.finalScore} pts
+              </h2>
+            ) : (
+              <div className="mt-3 flex items-end gap-3 text-primary-foreground">
+                <span className="font-heading text-5xl leading-none sm:text-6xl">
+                  {String(currentQuestionNumber).padStart(2, "0")}
+                </span>
+                <span className="pb-1 text-lg font-medium">Question</span>
+              </div>
+            )}
+          </div>
+
+          <div className="rounded-full bg-white/14 px-4 py-2 text-sm font-semibold text-primary-foreground">
+            {state.completion
+              ? state.completion.savedToLeaderboard
+                ? `Rank ${state.completion.leaderboardRank ?? "-"}`
+                : "Guest run"
+              : `${state.totalScore} pts`}
+          </div>
+        </div>
+
+        <div className="mt-5 grid grid-cols-10 gap-2">
+          {progressItems.map((item) => (
+            <span
+              key={item.segmentNumber}
+              className={cn(
+                "h-3 rounded-full transition-colors",
+                item.isCurrent
+                  ? "bg-secondary"
+                  : item.isComplete
+                  ? "bg-secondary/75"
+                  : "bg-white/55"
+              )}
+            />
+          ))}
+        </div>
+      </div>
+
+      <div
+        className={cn(
+          "px-5 py-6 sm:px-7 sm:py-7",
+          state.question ? "grid gap-8 lg:grid-cols-[minmax(0,1fr)_190px]" : ""
+        )}
+      >
         {state.completion ? (
           <div className="space-y-5">
-            <div className="flex flex-wrap gap-2">
-              <Badge>Round complete</Badge>
-              <Badge variant="secondary">
-                Score {state.completion.finalScore}
-              </Badge>
-            </div>
-            <div>
-              <div className="section-kicker">Wrap-up</div>
-              <h3 className="mt-3 font-heading text-3xl text-foreground">
-                Session complete.
-              </h3>
-              <p className="mt-3 max-w-2xl text-sm leading-7 text-muted-foreground">
-                {state.completion.savedToLeaderboard
-                  ? `Leaderboard rank: ${
-                      state.completion.leaderboardRank ?? "pending"
-                    }.`
-                  : "Result not persisted because the session was unclaimed."}
-              </p>
-            </div>
-            <div className="grid gap-3 sm:grid-cols-2">
-              <div className="rounded-2xl border border-border bg-muted px-4 py-4">
-                <div className="section-kicker">Questions cleared</div>
-                <strong className="mt-2 block text-2xl text-foreground">
-                  {state.completion.questionsAnswered}
-                </strong>
-              </div>
-              <div className="rounded-2xl border border-border bg-muted px-4 py-4">
-                <div className="section-kicker">Leaderboard status</div>
-                <strong className="mt-2 block text-xl text-foreground">
-                  {state.completion.savedToLeaderboard
-                    ? "Recorded"
-                    : "Guest-only"}
-                </strong>
-              </div>
-            </div>
-          </div>
-        ) : state.question ? (
-          <div className="space-y-5">
-            <div className="flex flex-wrap gap-2">
-              <Badge variant="outline">
-                Session {state.sessionId?.slice(0, 8)}
-              </Badge>
-              <Badge variant="outline">
-                Question {state.question.questionNumber}
-              </Badge>
-              <Badge variant="outline">Score {state.totalScore}</Badge>
-            </div>
-
-            <div>
-              <div className="section-kicker">Question live</div>
-              <h3 className="mt-3 font-heading text-3xl leading-tight text-foreground">
-                {state.question.question}
-              </h3>
-              <p className="mt-3 text-sm leading-7 text-muted-foreground">
-                {state.question.category} • {state.question.difficulty} •{" "}
-                {state.question.timeLimit}s timer
-                {state.question.alphabetLetter
-                  ? ` • Letter ${state.question.alphabetLetter}`
-                  : ""}
-              </p>
-            </div>
-
-            <div className="grid gap-3">
-              {state.question.options.map((option) => (
-                <button
-                  key={option}
-                  className="quiz-option px-4 py-4 text-left text-sm font-medium text-foreground"
-                  disabled={state.busy || Boolean(state.answerResult)}
-                  type="button"
-                  onClick={() => void handleAnswer(option)}
-                >
-                  {option}
-                </button>
-              ))}
-            </div>
-
-            {state.hint ? (
-              <div className="rounded-2xl border border-accent/30 bg-accent/8 px-4 py-4">
-                <div className="section-kicker">Lifeline clue</div>
-                <p className="mt-2 text-sm leading-7 text-foreground">
-                  {state.hint}
-                </p>
-              </div>
-            ) : null}
-
-            {state.answerResult ? (
-              <div className="rounded-2xl border border-primary/25 bg-primary/8 px-4 py-4">
-                <div className="section-kicker">
-                  {state.answerResult.correct ? "Correct" : "Not quite"}
+            <div className="rounded-3xl border border-border bg-muted px-5 py-5">
+              <div className="section-kicker">Result</div>
+              <div className="mt-3 flex flex-wrap items-end gap-6">
+                <div>
+                  <div className="text-4xl font-heading text-foreground">
+                    {state.completion.questionsAnswered}
+                  </div>
+                  <div className="mt-1 text-sm text-muted-foreground">
+                    answered
+                  </div>
                 </div>
-                <p className="mt-2 text-sm leading-7 text-foreground">
-                  Correct answer: {state.answerResult.correctAnswer}. Points
-                  earned: {state.answerResult.pointsEarned}.
-                </p>
+                <div>
+                  <div className="text-4xl font-heading text-foreground">
+                    {state.completion.finalScore}
+                  </div>
+                  <div className="mt-1 text-sm text-muted-foreground">
+                    score
+                  </div>
+                </div>
               </div>
-            ) : null}
+            </div>
 
             <div className="flex flex-wrap gap-3">
-              <Button
-                disabled={
-                  state.busy ||
-                  state.lifelineUsed ||
-                  Boolean(state.answerResult)
-                }
-                type="button"
-                variant="outline"
-                onClick={() => void handleLifeline()}
-              >
-                <WandSparkles className="h-4 w-4" />
-                {state.lifelineUsed ? "Lifeline used" : "Use lifeline"}
-              </Button>
-              <Button
-                disabled={state.busy || !state.answerResult || !state.sessionId}
-                type="button"
-                variant="secondary"
-                onClick={() =>
-                  state.sessionId
-                    ? void loadNextQuestion(state.sessionId)
-                    : undefined
-                }
-              >
-                Next question
+              <Button size="lg" type="button" onClick={resetRound}>
+                Play again
                 <ArrowRight className="h-4 w-4" />
               </Button>
             </div>
           </div>
-        ) : (
-          <div className="space-y-5">
-            <Badge variant="outline" className="w-fit">
-              Awaiting the first spin
-            </Badge>
-            <div>
-              <div className="section-kicker">Round panel</div>
-              <h3 className="mt-3 font-heading text-3xl leading-tight text-foreground">
-                Waiting for session start.
-              </h3>
-              <p className="mt-3 max-w-2xl text-sm leading-7 text-muted-foreground">
-                Question details and score updates will appear here.
-              </p>
+        ) : state.question ? (
+          <>
+            <div className="space-y-6">
+              <div>
+                <div className="section-kicker">
+                  {state.question.difficulty}
+                  {state.question.alphabetLetter
+                    ? ` • ${state.question.alphabetLetter}`
+                    : ""}
+                </div>
+                <h2 className="mt-3 max-w-3xl font-heading text-3xl leading-tight text-foreground sm:text-4xl">
+                  {state.question.question}
+                </h2>
+              </div>
+
+              <div className="grid gap-3">
+                {state.question.options.map((option) => (
+                  <button
+                    key={option}
+                    className={getOptionClass(
+                      option,
+                      selectedOption,
+                      state.answerResult
+                    )}
+                    disabled={state.busy || Boolean(state.answerResult)}
+                    type="button"
+                    onClick={() => setSelectedOption(option)}
+                  >
+                    {option}
+                  </button>
+                ))}
+              </div>
+
+              {state.hint ? (
+                <div className="rounded-[1.4rem] border border-accent/30 bg-accent/8 px-4 py-4">
+                  <div className="section-kicker">Hint</div>
+                  <p className="mt-2 text-sm leading-7 text-foreground">
+                    {state.hint}
+                  </p>
+                </div>
+              ) : null}
+
+              {state.answerResult ? (
+                <div className="space-y-4">
+                  <div className="rounded-[1.4rem] border border-primary/25 bg-primary/8 px-4 py-4">
+                    <div className="flex items-center gap-2 text-sm font-semibold text-foreground">
+                      <CheckCircle2 className="h-4 w-4 text-primary" />
+                      {state.answerResult.correct ? "Correct" : "Incorrect"}
+                    </div>
+                    <p className="mt-2 text-sm leading-7 text-foreground">
+                      Correct answer: {state.answerResult.correctAnswer}. +
+                      {state.answerResult.pointsEarned} points.
+                    </p>
+                  </div>
+
+                  <div className="rounded-[1.75rem] border border-border bg-muted px-5 py-5 text-center">
+                    <div
+                      className={cn(
+                        "mx-auto h-28 w-28 rounded-full border-10 border-card bg-[conic-gradient(from_0deg,oklch(0.62_0.185_36)_0deg,oklch(0.80_0.14_75)_190deg,oklch(0.93_0.012_78)_190deg,oklch(0.93_0.012_78)_360deg)]",
+                        spinPhase === "spinning" && "animate-spin"
+                      )}
+                    />
+                    <Button
+                      className="mt-5"
+                      disabled={state.busy || !state.sessionId}
+                      size="lg"
+                      type="button"
+                      onClick={() => void handleSpinNextQuestion()}
+                    >
+                      {spinPhase === "spinning"
+                        ? "Spinning..."
+                        : "Spin for next question"}
+                      <RotateCw className="h-4 w-4" />
+                    </Button>
+                  </div>
+                </div>
+              ) : (
+                <div className="flex flex-wrap gap-3">
+                  <Button
+                    disabled={state.busy || !selectedOption}
+                    size="lg"
+                    type="button"
+                    onClick={() => void handleAnswer()}
+                  >
+                    Continue
+                    <ArrowRight className="h-4 w-4" />
+                  </Button>
+                  <Button
+                    disabled={state.busy || state.lifelineUsed}
+                    type="button"
+                    variant="outline"
+                    onClick={() => void handleLifeline()}
+                  >
+                    <WandSparkles className="h-4 w-4" />
+                    {state.lifelineUsed ? "Hint used" : "Use hint"}
+                  </Button>
+                </div>
+              )}
+
+              {state.error ? (
+                <div className="rounded-[1.4rem] border border-destructive/28 bg-destructive/8 px-4 py-4 text-sm text-foreground">
+                  <p className="leading-7">{state.error}</p>
+                </div>
+              ) : null}
             </div>
-            <div className="grid gap-3 sm:grid-cols-3">
-              <div className="rounded-2xl border border-border bg-muted px-4 py-4">
+
+            <aside className="rounded-[1.75rem] border border-border bg-muted px-5 py-5">
+              <div className="text-center">
                 <div className="section-kicker">Timer</div>
-                <strong className="mt-2 block text-foreground">
-                  Per question
-                </strong>
+                <div className="relative mx-auto mt-4 grid h-34 w-34 place-items-center sm:h-40 sm:w-40">
+                  <svg
+                    aria-hidden="true"
+                    className="h-full w-full -rotate-90"
+                    viewBox="0 0 120 120"
+                  >
+                    <circle
+                      cx="60"
+                      cy="60"
+                      fill="none"
+                      r={TIMER_RING_RADIUS}
+                      stroke="oklch(0.87 0.014 78)"
+                      strokeWidth="10"
+                    />
+                    <circle
+                      cx="60"
+                      cy="60"
+                      fill="none"
+                      r={TIMER_RING_RADIUS}
+                      stroke="oklch(0.62 0.185 36)"
+                      strokeDasharray={TIMER_RING_CIRCUMFERENCE}
+                      strokeDashoffset={timerStrokeOffset}
+                      strokeLinecap="round"
+                      strokeWidth="10"
+                    />
+                  </svg>
+                  <div className="absolute text-center">
+                    <div className="font-heading text-4xl text-foreground">
+                      {timerSeconds}
+                    </div>
+                    <div className="mt-1 text-[0.65rem] font-semibold uppercase tracking-[0.22em] text-muted-foreground">
+                      sec
+                    </div>
+                  </div>
+                </div>
               </div>
-              <div className="rounded-2xl border border-border bg-muted px-4 py-4">
-                <div className="section-kicker">Support</div>
-                <strong className="mt-2 block text-foreground">
-                  One lifeline
-                </strong>
+
+              <div className="mt-5 rounded-[1.35rem] border border-border bg-card px-4 py-4">
+                <div className="section-kicker">Status</div>
+                <div className="mt-3 text-sm font-medium text-foreground">
+                  {selectedOption
+                    ? `Selected: ${selectedOption}`
+                    : "Choose an answer"}
+                </div>
               </div>
-              <div className="rounded-2xl border border-border bg-muted px-4 py-4">
-                <div className="section-kicker">Persistence</div>
-                <strong className="mt-2 block text-foreground">
-                  {isSignedIn ? "Saved run" : "Guest run"}
-                </strong>
-              </div>
-            </div>
+            </aside>
+          </>
+        ) : (
+          <div className="flex min-h-72 flex-col items-center justify-center rounded-[1.75rem] border border-border bg-muted px-6 py-10 text-center">
+            <LoaderCircle className="h-10 w-10 animate-spin text-primary" />
+            <p className="mt-4 text-sm font-medium text-muted-foreground">
+              Loading next question...
+            </p>
           </div>
         )}
-
-        {state.error ? (
-          <div className="mt-4 rounded-2xl border border-destructive/28 bg-destructive/8 px-4 py-4 text-sm text-foreground">
-            <div className="section-kicker">Round interrupted</div>
-            <p className="mt-2 leading-7">{state.error}</p>
-          </div>
-        ) : null}
-
-        {!state.question && !state.completion ? (
-          <div className="mt-4 flex items-center gap-2 text-sm text-muted-foreground">
-            <Sparkles className="h-4 w-4 text-primary" />
-            The first question appears here as soon as the session starts.
-          </div>
-        ) : null}
-      </section>
-    </div>
+      </div>
+    </section>
   );
 }
