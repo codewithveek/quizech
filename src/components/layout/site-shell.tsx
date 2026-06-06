@@ -1,22 +1,25 @@
 import Link from "next/link";
-import { BrainCircuit, House, Play, Trophy, UserRound } from "lucide-react";
+import { House, Play, Trophy, UserRound } from "lucide-react";
 import type { AuthenticatedUser } from "@/types";
-import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
 const navigation = [
-  { href: "/", label: "Home", icon: House },
-  { href: "/quiz", label: "Play", icon: Play },
-  { href: "/leaderboard", label: "Leaderboard", icon: Trophy },
-  { href: "/profile/settings", label: "Profile", icon: UserRound },
+  { href: "/", label: "Home", icon: House, match: "/" },
+  { href: "/quiz", label: "Play", icon: Play, match: "/quiz" },
+  {
+    href: "/leaderboard",
+    label: "Ranking",
+    icon: Trophy,
+    match: "/leaderboard",
+  },
+  { href: "/profile", label: "Profile", icon: UserRound, match: "/profile" },
 ];
 
-function isActivePath(currentPath: string, href: string) {
-  if (href === "/") {
-    return currentPath === href;
+function isActive(currentPath: string, target: string) {
+  if (target === "/") {
+    return currentPath === "/";
   }
-
-  return currentPath === href || currentPath.startsWith(`${href}/`);
+  return currentPath === target || currentPath.startsWith(`${target}/`);
 }
 
 function getInitials(user: AuthenticatedUser | null) {
@@ -37,14 +40,21 @@ interface SiteShellProps {
 
 export function SiteShell({ children, currentPath, user }: SiteShellProps) {
   return (
-    <div className="app-shell pb-28 lg:pb-24">
+    <div className="app-shell pb-32 lg:pb-16">
       <header className="sticky top-0 z-30 border-b border-border bg-card/95 backdrop-blur-md">
-        <div className="mx-auto flex w-[min(1200px,calc(100%-2rem))] items-center justify-between px-4 py-3.5 sm:px-0">
-          <Link href="/" className="flex shrink-0 items-center gap-3">
-            <span className="inline-flex h-10 w-10 items-center justify-center rounded-[0.875rem] bg-primary text-primary-foreground shadow-[0_6px_20px_oklch(0.62_0.185_36/0.35)]">
-              <BrainCircuit className="h-5 w-5" />
+        <div className="mx-auto flex w-[min(1200px,calc(100%-2rem))] items-center justify-between gap-4 px-4 py-3.5 sm:px-0">
+          <Link
+            href="/"
+            className="flex shrink-0 items-center gap-2.5"
+            aria-label="QuizSpin home"
+          >
+            <span
+              aria-hidden="true"
+              className="grid h-9 w-9 place-items-center rounded-2xl bg-primary text-primary-foreground shadow-[0_6px_18px_oklch(0.62_0.185_36/0.32)]"
+            >
+              <span className="font-heading text-lg leading-none">Q</span>
             </span>
-            <strong className="font-heading text-xl tracking-[-0.04em] text-foreground">
+            <strong className="font-heading text-lg tracking-[-0.04em] text-foreground">
               QuizSpin
             </strong>
           </Link>
@@ -54,9 +64,12 @@ export function SiteShell({ children, currentPath, user }: SiteShellProps) {
               <Link
                 key={item.href}
                 href={item.href}
+                aria-current={
+                  isActive(currentPath, item.match) ? "page" : undefined
+                }
                 className={cn(
                   "rounded-full px-4 py-2 text-sm font-medium transition-colors",
-                  isActivePath(currentPath, item.href)
+                  isActive(currentPath, item.match)
                     ? "bg-primary/10 font-semibold text-primary"
                     : "text-muted-foreground hover:bg-muted hover:text-foreground"
                 )}
@@ -68,51 +81,54 @@ export function SiteShell({ children, currentPath, user }: SiteShellProps) {
 
           {user ? (
             <Link
-              href="/profile/settings"
-              className="inline-flex items-center gap-2 rounded-full border border-border bg-muted px-3 py-2 transition-colors hover:border-primary/40 hover:bg-primary/5"
+              href="/profile"
+              className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-border bg-primary/10 text-sm font-semibold text-primary transition-colors hover:border-primary/40"
+              aria-label={`Open profile for ${
+                user.name ?? user.email ?? "player"
+              }`}
             >
-              <span className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-primary/15 text-sm font-semibold text-primary">
-                {getInitials(user)}
-              </span>
-              <span className="hidden max-w-25 truncate text-sm font-medium text-foreground sm:block">
-                {user.name ?? user.email ?? "Player"}
-              </span>
+              {getInitials(user)}
             </Link>
           ) : (
-            <Button asChild size="sm">
-              <Link href="/sign-in">Sign in</Link>
-            </Button>
+            <Link
+              href="/sign-in"
+              className="rounded-full bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground shadow-[0_6px_18px_oklch(0.62_0.185_36/0.28)] transition-colors hover:bg-primary/90"
+            >
+              Sign in
+            </Link>
           )}
         </div>
       </header>
 
-      <nav className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-card/95 px-3 pb-[calc(0.7rem+env(safe-area-inset-bottom))] pt-2 backdrop-blur-md lg:hidden">
-        <div className="mx-auto grid w-[min(720px,100%)] grid-cols-4 gap-1">
+      <nav
+        aria-label="Primary"
+        className="fixed inset-x-0 bottom-4 z-40 px-4 lg:hidden"
+      >
+        <div className="nav-pill mx-auto grid w-[min(420px,100%)] grid-cols-4 rounded-full p-2">
           {navigation.map((item) => {
             const Icon = item.icon;
-
+            const active = isActive(currentPath, item.match);
             return (
               <Link
                 key={item.href}
                 href={item.href}
+                aria-current={active ? "page" : undefined}
                 className={cn(
-                  "flex min-h-16 flex-col items-center justify-center gap-1 rounded-[1.35rem] px-2 text-[0.7rem] font-semibold tracking-[0.04em] transition-colors",
-                  isActivePath(currentPath, item.href)
-                    ? "bg-primary text-primary-foreground shadow-[0_10px_28px_oklch(0.62_0.185_36/0.28)]"
-                    : "text-muted-foreground hover:bg-muted hover:text-foreground"
+                  "flex min-h-10 items-center justify-center gap-1.5 rounded-full px-3 text-[0.78rem] font-semibold transition-colors",
+                  active
+                    ? "bg-primary text-primary-foreground"
+                    : "text-white/75 hover:text-white"
                 )}
               >
-                <Icon className="h-4.5 w-4.5" />
-                <span>{item.label}</span>
+                <Icon className="h-4 w-4" />
+                <span className={active ? "" : "sr-only"}>{item.label}</span>
               </Link>
             );
           })}
         </div>
       </nav>
 
-      <main className="mx-auto w-[min(1200px,calc(100%-2rem))] px-4 pt-8 sm:px-0 lg:pt-10">
-        {children}
-      </main>
+      <main className="mx-auto pt-6 sm:px-0 lg:pt-10">{children}</main>
     </div>
   );
 }

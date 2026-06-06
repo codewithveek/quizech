@@ -1,6 +1,6 @@
 import { getServerSession } from "@/lib/api/auth";
 import { getFrontendFlags } from "@/lib/frontend-flags";
-import { ProfileSettingsSurface } from "@/components/profile/profile-settings-surface";
+import { ProfileSettingsPageSurface } from "@/components/profile/profile-settings-page";
 
 export default async function ProfileSettingsPage() {
   const [session, flags] = await Promise.all([
@@ -9,7 +9,7 @@ export default async function ProfileSettingsPage() {
   ]);
 
   return (
-    <ProfileSettingsSurface
+    <ProfileSettingsPageSurface
       authConfigured={flags.authConfigured}
       currentPath="/profile/settings"
       user={session?.user ?? null}

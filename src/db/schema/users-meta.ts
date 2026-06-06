@@ -2,15 +2,13 @@ import {
   int,
   mysqlEnum,
   mysqlTable,
-  uniqueIndex,
-  varchar,
   serial,
+  varchar,
 } from "drizzle-orm/mysql-core";
-import { countries } from "./users";
 
 export const cities = mysqlTable("cities", {
   id: serial("id").primaryKey(),
   name: varchar("name", { length: 256 }),
-  countryId: int("country_id").references(() => countries.id),
+  countryId: int("country_id"),
   popularity: mysqlEnum("popularity", ["unknown", "known", "popular"]),
 });

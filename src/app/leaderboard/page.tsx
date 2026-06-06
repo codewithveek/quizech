@@ -1,80 +1,11 @@
 import { SiteShell } from "@/components/layout/site-shell";
-import { Badge } from "@/components/ui/badge";
 import { getServerSession } from "@/lib/api/auth";
 import { ApiRequestError } from "@/lib/api/fetcher";
 import {
   emptyLeaderboardSnapshot,
   getLeaderboardSnapshot,
 } from "@/lib/api/leaderboard";
-import type { LeaderboardEntry } from "@/types";
-
-function formatRecordedAt(value: Date | string | null) {
-  if (!value) {
-    return "Pending";
-  }
-
-  return new Date(value).toLocaleString();
-}
-
-function LeaderboardTable({
-  description,
-  rows,
-  title,
-}: {
-  description: string;
-  rows: LeaderboardEntry[];
-  title: string;
-}) {
-  return (
-    <section className="frame-panel-muted overflow-hidden px-5 py-5 sm:px-6">
-      <div className="section-kicker">Leaderboard slice</div>
-      <h2 className="mt-3 font-heading text-3xl text-foreground">{title}</h2>
-      <p className="mt-2 text-sm leading-7 text-muted-foreground">
-        {description}
-      </p>
-
-      {rows.length === 0 ? (
-        <div className="mt-5 rounded-2xl border border-border bg-card px-4 py-5 text-sm leading-7 text-muted-foreground">
-          No ranked runs yet.
-        </div>
-      ) : (
-        <div className="mt-5 overflow-x-auto rounded-2xl border border-border bg-card">
-          <table className="min-w-full border-collapse text-left text-sm text-foreground">
-            <thead className="border-b border-border text-xs uppercase tracking-[0.22em] text-muted-foreground">
-              <tr>
-                <th className="px-4 py-4 font-medium">Rank</th>
-                <th className="px-4 py-4 font-medium">Player</th>
-                <th className="px-4 py-4 font-medium">Mode</th>
-                <th className="px-4 py-4 font-medium">Score</th>
-                <th className="px-4 py-4 font-medium">Recorded</th>
-              </tr>
-            </thead>
-            <tbody>
-              {rows.map((entry, index) => (
-                <tr
-                  key={`${entry.userId}-${entry.createdAt}-${index}`}
-                  className="border-b border-border last:border-none"
-                >
-                  <td className="px-4 py-4">
-                    <span className="inline-flex h-9 w-9 items-center justify-center rounded-2xl bg-primary/10 font-semibold text-primary">
-                      {index + 1}
-                    </span>
-                  </td>
-                  <td className="px-4 py-4">{entry.name ?? "Anonymous"}</td>
-                  <td className="px-4 py-4">{entry.mode ?? "session"}</td>
-                  <td className="px-4 py-4 font-semibold">{entry.score}</td>
-                  <td className="px-4 py-4 text-muted-foreground">
-                    {formatRecordedAt(entry.createdAt)}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      )}
-    </section>
-  );
-}
+import { LeaderboardSurface } from "@/components/leaderboard/leaderboard-surface";
 
 export default async function LeaderboardPage() {
   const [session, snapshot] = await Promise.all([
@@ -83,102 +14,13 @@ export default async function LeaderboardPage() {
       if (error instanceof ApiRequestError && error.status === 503) {
         return emptyLeaderboardSnapshot();
       }
-
       throw error;
     }),
   ]);
 
-  const spotlight = [snapshot.allTime[0], snapshot.daily[0]].filter(
-    Boolean
-  ) as LeaderboardEntry[];
-
   return (
     <SiteShell currentPath="/leaderboard" user={session?.user ?? null}>
-      <section className="grid gap-6 xl:grid-cols-[1.04fr_0.96fr]">
-        <div className="frame-panel px-6 py-8 sm:px-8">
-          <Badge variant="outline">High score wall</Badge>
-          <h1 className="display-copy mt-5 max-w-4xl text-4xl sm:text-5xl">
-            Leaderboard rankings
-          </h1>
-          <p className="mt-4 max-w-2xl text-base leading-8 text-muted-foreground">
-            Daily and all-time results for completed quiz sessions.
-          </p>
-          <div className="mt-6 grid gap-3 sm:grid-cols-3">
-            <div className="rounded-2xl border border-border bg-muted px-4 py-4">
-              <div className="section-kicker">All-time</div>
-              <strong className="mt-2 block text-2xl text-foreground">
-                {snapshot.allTime.length}
-              </strong>
-            </div>
-            <div className="rounded-2xl border border-border bg-muted px-4 py-4">
-              <div className="section-kicker">Today</div>
-              <strong className="mt-2 block text-2xl text-foreground">
-                {snapshot.daily.length}
-              </strong>
-            </div>
-            <div className="rounded-2xl border border-border bg-muted px-4 py-4">
-              <div className="section-kicker">Current mode</div>
-              <strong className="mt-2 block text-xl text-foreground">
-                {session ? "Signed in" : "Guest"}
-              </strong>
-            </div>
-          </div>
-        </div>
-
-        <div className="frame-panel-muted px-5 py-6 sm:px-6">
-          <div className="section-kicker">Spotlight</div>
-          <h2 className="mt-3 font-heading text-3xl text-foreground">
-            Current top entries
-          </h2>
-
-          {spotlight.length > 0 ? (
-            <div className="mt-5 grid gap-3">
-              {spotlight.map((entry, index) => (
-                <div
-                  key={`${entry.userId}-${entry.createdAt}-${index}`}
-                  className="rounded-2xl border border-border bg-muted px-4 py-4"
-                >
-                  <div className="flex items-center justify-between gap-4">
-                    <div className="flex items-center gap-3">
-                      <span className="inline-flex h-9 w-9 items-center justify-center rounded-2xl bg-primary/14 font-semibold text-primary">
-                        {index + 1}
-                      </span>
-                      <div>
-                        <strong className="block text-foreground">
-                          {entry.name ?? "Unclaimed run"}
-                        </strong>
-                        <span className="text-sm text-muted-foreground">
-                          {entry.mode ?? "session"}
-                        </span>
-                      </div>
-                    </div>
-                    <span className="text-base font-semibold text-foreground">
-                      {entry.score} pts
-                    </span>
-                  </div>
-                </div>
-              ))}
-            </div>
-          ) : (
-            <p className="mt-4 text-sm leading-7 text-muted-foreground">
-              No entries available.
-            </p>
-          )}
-        </div>
-      </section>
-
-      <section className="mt-10 grid gap-5 xl:grid-cols-2">
-        <LeaderboardTable
-          description="Highest scores across all recorded sessions."
-          rows={snapshot.allTime}
-          title="All-time top 20"
-        />
-        <LeaderboardTable
-          description="Top scores recorded today."
-          rows={snapshot.daily}
-          title="Today’s top 20"
-        />
-      </section>
+      <LeaderboardSurface allTime={snapshot.allTime} daily={snapshot.daily} />
     </SiteShell>
   );
 }
