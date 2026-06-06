@@ -9,21 +9,12 @@ import type { AuthenticatedUser } from "@/types";
 import { SiteShell } from "@/components/layout/site-shell";
 import { GoogleAuthButton } from "@/components/auth/google-auth-button";
 import { SignOutButton } from "@/components/auth/sign-out-button";
+import { getInitials } from "@/lib/user";
 
 interface ProfileSettingsPageProps {
   authConfigured: boolean;
   currentPath: string;
   user: AuthenticatedUser | null;
-}
-
-function getInitials(user: AuthenticatedUser | null) {
-  const source = user?.name ?? user?.email ?? "Player";
-  return source
-    .split(/[\s@._-]+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((part) => part[0]?.toUpperCase() ?? "")
-    .join("");
 }
 
 export function ProfileSettingsPageSurface({

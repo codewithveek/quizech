@@ -4,6 +4,7 @@ import type { AuthenticatedUser } from "@/types";
 import { SiteShell } from "@/components/layout/site-shell";
 import { GoogleAuthButton } from "@/components/auth/google-auth-button";
 import { SignOutButton } from "@/components/auth/sign-out-button";
+import { getHandle, getInitials } from "@/lib/user";
 import {
   ChartIcon,
   CoinIcon,
@@ -23,29 +24,6 @@ interface ProfileSettingsSurfaceProps {
 }
 
 const QUIZ_GOAL = 50;
-
-function getInitials(user: AuthenticatedUser | null) {
-  const source = user?.name ?? user?.email ?? "Player";
-  return source
-    .split(/[\s@._-]+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((part) => part[0]?.toUpperCase() ?? "")
-    .join("");
-}
-
-function getHandle(user: AuthenticatedUser | null) {
-  if (user?.email) {
-    return `@${user.email.split("@")[0]?.slice(0, 14) ?? "player"}`;
-  }
-  if (user?.name) {
-    return `@${user.name
-      .toLowerCase()
-      .replace(/[^a-z0-9]+/g, "")
-      .slice(0, 14)}`;
-  }
-  return "@player";
-}
 
 function StatTile({
   icon,

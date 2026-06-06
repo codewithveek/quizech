@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { House, Play, Trophy, UserRound } from "lucide-react";
 import type { AuthenticatedUser } from "@/types";
 import { cn } from "@/lib/utils";
+import { getInitials } from "@/lib/user";
 
 const navigation = [
   { href: "/", label: "Home", icon: House, match: "/" },
@@ -21,16 +22,6 @@ function isActive(currentPath: string, target: string) {
     return currentPath === "/";
   }
   return currentPath === target || currentPath.startsWith(`${target}/`);
-}
-
-function getInitials(user: AuthenticatedUser | null) {
-  const source = user?.name ?? user?.email ?? "Quiz";
-  return source
-    .split(/[\s@._-]+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((part) => part[0]?.toUpperCase() ?? "")
-    .join("");
 }
 
 interface SiteShellProps {
@@ -114,7 +105,7 @@ export function SiteShell({ children, currentPath, user }: SiteShellProps) {
                 user.name ?? user.email ?? "player"
               }`}
             >
-              {getInitials(user)}
+              {getInitials(user, "Quiz")}
             </Link>
           ) : (
             <Link

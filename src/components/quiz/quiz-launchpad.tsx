@@ -4,11 +4,9 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import {
   ArrowLeft,
   ArrowRight,
-  CheckCircle2,
   Grid2x2,
   Lightbulb,
   LoaderCircle,
-  RotateCw,
   Sparkles,
   Trophy,
 } from "lucide-react";
@@ -20,42 +18,15 @@ import {
 } from "@/config/game";
 import type { CategorySlug, SessionMode } from "@/types";
 import { cn } from "@/lib/utils";
-import {} from "@/components/illustrations/quiz-illustrations";
-
-interface QuestionResponse {
-  questionNumber: number;
-  question: string;
-  options: string[];
-  timeLimit: number;
-  done: false;
-  category: string;
-  difficulty: string;
-  alphabetLetter: string | null;
-}
-
-interface StartSessionResponse {
-  sessionId: string;
-}
-
-interface AnswerResponse {
-  correct: boolean;
-  correctAnswer: string;
-  pointsEarned: number;
-  totalScore: number;
-  questionNumber: number;
-}
-
-interface LifelineResponse {
-  hint: string;
-  lifelineUsed: boolean;
-}
-
-interface CompletionResponse {
-  finalScore: number;
-  questionsAnswered: number;
-  leaderboardRank: number | null;
-  savedToLeaderboard: boolean;
-}
+import {
+  type AnswerResponse,
+  type CompletionResponse,
+  type LifelineResponse,
+  type QuestionResponse,
+  type StartSessionResponse,
+  requestJson,
+} from "@/lib/api/quiz";
+import { getOptionClass, OptionMarker } from "@/components/quiz/quiz-option";
 
 interface QuizState {
   busy: boolean;
@@ -89,111 +60,6 @@ const TIMER_UPDATE_INTERVAL_MS = 100;
 const SPIN_DURATION_MS = 300;
 const TIMER_RING_RADIUS = 56;
 const TIMER_RING_CIRCUMFERENCE = 2 * Math.PI * TIMER_RING_RADIUS;
-
-async function requestJson<T>(input: RequestInfo, init?: RequestInit) {
-  const response = await fetch(input, {
-    ...init,
-    cache: "no-store",
-    headers: {
-      ...(init?.headers ?? {}),
-      ...(init?.body ? { "content-type": "application/json" } : {}),
-    },
-  });
-
-  const contentType = response.headers.get("content-type") ?? "";
-  const payload = contentType.includes("application/json")
-    ? ((await response.json()) as { message?: string } & T)
-    : null;
-
-  if (!response.ok) {
-    throw new Error(
-      payload && typeof payload === "object" && "message" in payload
-        ? payload.message ?? "The request failed."
-        : "The request failed."
-    );
-  }
-
-  return payload as T;
-}
-
-function getOptionClass(
-  option: string,
-  selectedOption: string | null,
-  answerResult: AnswerResponse | null
-) {
-  if (!answerResult) {
-    return cn(
-      "flex w-full items-center gap-3 rounded-full border-2 border-border bg-card px-5 py-3.5 text-left text-sm font-medium text-foreground transition-all",
-      selectedOption === option &&
-        "border-primary bg-primary/8 shadow-[0_10px_24px_oklch(0.62_0.185_36_/_0.18)]"
-    );
-  }
-
-  if (option === answerResult.correctAnswer) {
-    return "flex w-full items-center gap-3 rounded-full border-2 border-accent/40 bg-accent/12 px-5 py-3.5 text-left text-sm font-medium text-foreground";
-  }
-
-  if (!answerResult.correct && option === selectedOption) {
-    return "flex w-full items-center gap-3 rounded-full border-2 border-destructive/40 bg-destructive/10 px-5 py-3.5 text-left text-sm font-medium text-foreground";
-  }
-
-  return "flex w-full items-center gap-3 rounded-full border-2 border-border bg-card px-5 py-3.5 text-left text-sm font-medium text-muted-foreground opacity-70";
-}
-
-function OptionMarker({
-  option,
-  selectedOption,
-  answerResult,
-}: {
-  option: string;
-  selectedOption: string | null;
-  answerResult: AnswerResponse | null;
-}) {
-  if (answerResult) {
-    if (option === answerResult.correctAnswer) {
-      return (
-        <span
-          aria-hidden="true"
-          className="grid h-5 w-5 shrink-0 place-items-center rounded-full bg-accent"
-        >
-          <CheckCircle2 className="h-3.5 w-3.5 text-accent-foreground" />
-        </span>
-      );
-    }
-    if (!answerResult.correct && option === selectedOption) {
-      return (
-        <span
-          aria-hidden="true"
-          className="grid h-5 w-5 shrink-0 place-items-center rounded-full bg-destructive"
-        >
-          <span className="h-2 w-2 rounded-full bg-white" />
-        </span>
-      );
-    }
-    return (
-      <span
-        aria-hidden="true"
-        className="grid h-5 w-5 shrink-0 place-items-center rounded-full border-2 border-border bg-card"
-      />
-    );
-  }
-
-  return (
-    <span
-      aria-hidden="true"
-      className={cn(
-        "grid h-5 w-5 shrink-0 place-items-center rounded-full border-2 transition-colors",
-        selectedOption === option
-          ? "border-primary bg-primary"
-          : "border-border bg-card"
-      )}
-    >
-      {selectedOption === option ? (
-        <span className="h-2 w-2 rounded-full bg-primary-foreground" />
-      ) : null}
-    </span>
-  );
-}
 
 export function QuizLaunchpad() {
   const [mode, setMode] = useState<SessionMode>("category");
@@ -483,7 +349,7 @@ export function QuizLaunchpad() {
                   className={cn(
                     "rounded-2xl border-2 border-border bg-card px-4 py-3.5 text-left text-sm font-semibold text-foreground transition-all",
                     mode === value &&
-                      "border-primary bg-primary/8 shadow-[0_10px_24px_oklch(0.62_0.185_36_/_0.18)]"
+                      "border-primary bg-primary/8 shadow-[0_10px_24px_oklch(0.62_0.185_36/0.18)]"
                   )}
                   type="button"
                   onClick={() => setMode(value)}
