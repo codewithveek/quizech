@@ -455,7 +455,7 @@ export function QuizLaunchpad() {
 
   if (showSetup) {
     return (
-      <section className="overflow-hidden rounded-[2rem] border border-border bg-card shadow-[0_18px_40px_oklch(0.22_0.04_50_/_0.10)]">
+      <section className="overflow-hidden rounded-4xl border border-border bg-card shadow-[0_18px_40px_oklch(0.22_0.04_50/0.10)]">
         <div className="relative overflow-hidden bg-primary px-6 py-7 text-primary-foreground">
           <span className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 py-1 text-[0.7rem] font-semibold uppercase tracking-[0.18em] text-white/85">
             <Sparkles className="h-3.5 w-3.5" />
@@ -505,7 +505,7 @@ export function QuizLaunchpad() {
                     className={cn(
                       "rounded-2xl border-2 border-border bg-card px-4 py-3.5 text-left text-sm font-semibold text-foreground transition-all",
                       category === option.slug &&
-                        "border-primary bg-primary/8 shadow-[0_10px_24px_oklch(0.62_0.185_36_/_0.18)]"
+                        "border-primary bg-primary/8 shadow-[0_10px_24px_oklch(0.62_0.185_36/0.18)]"
                     )}
                     type="button"
                     onClick={() => setCategory(option.slug)}
@@ -534,7 +534,7 @@ export function QuizLaunchpad() {
             <button
               disabled={state.busy}
               type="submit"
-              className="inline-flex h-12 items-center justify-center gap-2 rounded-full bg-primary px-6 text-sm font-semibold text-primary-foreground shadow-[0_8px_24px_oklch(0.62_0.185_36_/_0.32)] transition-colors hover:bg-primary/90 disabled:pointer-events-none disabled:opacity-60"
+              className="inline-flex h-12 items-center justify-center gap-2 rounded-full bg-primary px-6 text-sm font-semibold text-primary-foreground shadow-[0_8px_24px_oklch(0.62_0.185_36/0.32)] transition-colors hover:bg-primary/90 disabled:pointer-events-none disabled:opacity-60"
             >
               {state.busy ? "Starting..." : "Start round"}
               <ArrowRight className="h-4 w-4" />
@@ -650,7 +650,7 @@ export function QuizLaunchpad() {
               <button
                 type="button"
                 onClick={resetRound}
-                className="inline-flex h-12 flex-1 items-center justify-center gap-2 rounded-full bg-primary px-6 text-sm font-semibold text-primary-foreground shadow-[0_8px_24px_oklch(0.62_0.185_36_/_0.32)] transition-colors hover:bg-primary/90"
+                className="inline-flex h-12 flex-1 items-center justify-center gap-2 rounded-full bg-primary px-6 text-sm font-semibold text-primary-foreground shadow-[0_8px_24px_oklch(0.62_0.185_36/0.32)] transition-colors hover:bg-primary/90"
               >
                 Play again
                 <ArrowRight className="h-4 w-4" />
@@ -669,7 +669,7 @@ export function QuizLaunchpad() {
             <div className="space-y-6">
               <div className="relative -mx-1 flex justify-center"></div>
 
-              <div className="rounded-3xl border border-border bg-card px-5 py-5 shadow-[0_8px_24px_oklch(0.22_0.04_50_/_0.06)]">
+              <div className="rounded-3xl border border-border bg-card px-5 py-5 shadow-[0_8px_24px_oklch(0.22_0.04_50/0.06)]">
                 <div className="text-[0.7rem] font-semibold uppercase tracking-[0.18em] text-muted-foreground">
                   {state.question.difficulty}
                   {state.question.alphabetLetter
@@ -730,7 +730,7 @@ export function QuizLaunchpad() {
                   type="button"
                   onClick={() => void handleAnswer()}
                   disabled={state.busy || !selectedOption}
-                  className="inline-flex h-12 flex-1 items-center justify-center gap-2 rounded-full bg-primary px-6 text-sm font-semibold text-primary-foreground shadow-[0_8px_24px_oklch(0.62_0.185_36_/_0.32)] transition-colors hover:bg-primary/90 disabled:pointer-events-none disabled:opacity-60"
+                  className="inline-flex h-12 flex-1 items-center justify-center gap-2 rounded-full bg-primary px-6 text-sm font-semibold text-primary-foreground shadow-[0_8px_24px_oklch(0.62_0.185_36/0.32)] transition-colors hover:bg-primary/90 disabled:pointer-events-none disabled:opacity-60"
                 >
                   Continue
                 </button>

@@ -1,8 +1,5 @@
 ﻿import Link from "next/link";
-import {
-  CATEGORY_OPTIONS,
-  GAME_MODE_LABELS,
-} from "@/config/game";
+import { CATEGORY_OPTIONS, GAME_MODE_LABELS } from "@/config/game";
 import { SiteShell } from "@/components/layout/site-shell";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -31,7 +28,7 @@ export default async function HomePage() {
   return (
     <SiteShell currentPath="/" user={session?.user ?? null}>
       {/* Hero */}
-      <section className="relative overflow-hidden rounded-[2rem] bg-primary px-8 py-12 sm:px-10 lg:px-14 lg:py-16">
+      <section className="relative overflow-hidden rounded-4xl bg-primary px-8 py-12 sm:px-10 lg:px-14 lg:py-16">
         <div className="pointer-events-none absolute -right-16 -top-16 h-64 w-64 rounded-full bg-white/8" />
         <div className="pointer-events-none absolute -bottom-12 left-1/3 h-48 w-48 rounded-full bg-black/10" />
 
@@ -148,7 +145,12 @@ export default async function HomePage() {
               <Button asChild className="mt-5 w-full" size="lg">
                 <Link href="/quiz">Start a round</Link>
               </Button>
-              <Button asChild className="mt-2 w-full" size="lg" variant="outline">
+              <Button
+                asChild
+                className="mt-2 w-full"
+                size="lg"
+                variant="outline"
+              >
                 <Link href="/profile/settings">Your profile</Link>
               </Button>
             </>

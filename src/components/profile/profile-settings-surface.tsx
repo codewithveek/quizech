@@ -57,7 +57,7 @@ function StatTile({
   value: string | number;
 }) {
   return (
-    <div className="rounded-3xl border border-border bg-card p-4 shadow-[0_4px_12px_oklch(0.22_0.04_50_/_0.05)]">
+    <div className="rounded-3xl border border-border bg-card p-4 shadow-[0_4px_12px_oklch(0.22_0.04_50/0.05)]">
       <div className="flex items-center gap-2.5">
         <span className="grid h-9 w-9 place-items-center rounded-2xl bg-muted">
           {icon}
@@ -249,7 +249,7 @@ export function ProfileSettingsSurface({
             <div className="mt-4 flex flex-wrap gap-2">
               <Link
                 href="/leaderboard"
-                className="inline-flex h-11 flex-1 items-center justify-center gap-2 rounded-full bg-primary px-4 text-sm font-semibold text-primary-foreground shadow-[0_6px_18px_oklch(0.62_0.185_36_/_0.28)] transition-colors hover:bg-primary/90"
+                className="inline-flex h-11 flex-1 items-center justify-center gap-2 rounded-full bg-primary px-4 text-sm font-semibold text-primary-foreground shadow-[0_6px_18px_oklch(0.62_0.185_36/0.28)] transition-colors hover:bg-primary/90"
               >
                 <Trophy className="h-4 w-4" />
                 View leaderboard
@@ -294,7 +294,7 @@ export function ProfileSettingsSurface({
             </p>
             <Link
               href="/quiz"
-              className="mt-4 inline-flex h-11 w-full items-center justify-center gap-2 rounded-full bg-primary px-4 text-sm font-semibold text-primary-foreground shadow-[0_6px_18px_oklch(0.62_0.185_36_/_0.28)] transition-colors hover:bg-primary/90"
+              className="mt-4 inline-flex h-11 w-full items-center justify-center gap-2 rounded-full bg-primary px-4 text-sm font-semibold text-primary-foreground shadow-[0_6px_18px_oklch(0.62_0.185_36/0.28)] transition-colors hover:bg-primary/90"
             >
               Start a round
             </Link>

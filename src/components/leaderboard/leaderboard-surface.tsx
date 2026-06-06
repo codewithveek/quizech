@@ -134,7 +134,7 @@ function PodiumSlot({
 
 function RankRow({ entry, place }: { entry: LeaderboardEntry; place: number }) {
   return (
-    <li className="flex items-center gap-3 rounded-3xl border border-border bg-card px-4 py-3.5 shadow-[0_4px_12px_oklch(0.22_0.04_50_/_0.04)]">
+    <li className="flex items-center gap-3 rounded-3xl border border-border bg-card px-4 py-3.5 shadow-[0_4px_12px_oklch(0.22_0.04_50/0.04)]">
       <span
         aria-hidden="true"
         className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-muted text-sm font-semibold text-muted-foreground"

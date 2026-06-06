@@ -1,4 +1,5 @@
 import Link from "next/link";
+import type { ReactNode } from "react";
 import { House, Play, Trophy, UserRound } from "lucide-react";
 import type { AuthenticatedUser } from "@/types";
 import { cn } from "@/lib/utils";
@@ -33,9 +34,45 @@ function getInitials(user: AuthenticatedUser | null) {
 }
 
 interface SiteShellProps {
-  children: React.ReactNode;
+  children: ReactNode;
   currentPath: string;
   user: AuthenticatedUser | null;
+}
+
+function NavigationLink({
+  item,
+  currentPath,
+  compact = false,
+}: {
+  item: (typeof navigation)[number];
+  currentPath: string;
+  compact?: boolean;
+}) {
+  const Icon = item.icon;
+  const active = isActive(currentPath, item.match);
+
+  return (
+    <Link
+      key={item.href}
+      href={item.href}
+      aria-current={active ? "page" : undefined}
+      className={cn(
+        compact
+          ? "flex min-h-10 items-center justify-center gap-1.5 rounded-full px-3 text-[0.78rem] font-semibold transition-colors"
+          : "rounded-full px-4 py-2 text-sm font-medium transition-colors",
+        active
+          ? compact
+            ? "bg-primary text-primary-foreground"
+            : "bg-primary/10 font-semibold text-primary"
+          : compact
+          ? "text-white/75 hover:text-white"
+          : "text-muted-foreground hover:bg-muted hover:text-foreground"
+      )}
+    >
+      {compact ? <Icon className="h-4 w-4" /> : item.label}
+      {compact && <span className={active ? "" : "sr-only"}>{item.label}</span>}
+    </Link>
+  );
 }
 
 export function SiteShell({ children, currentPath, user }: SiteShellProps) {
@@ -61,21 +98,11 @@ export function SiteShell({ children, currentPath, user }: SiteShellProps) {
 
           <nav className="hidden items-center gap-1 lg:flex">
             {navigation.map((item) => (
-              <Link
+              <NavigationLink
                 key={item.href}
-                href={item.href}
-                aria-current={
-                  isActive(currentPath, item.match) ? "page" : undefined
-                }
-                className={cn(
-                  "rounded-full px-4 py-2 text-sm font-medium transition-colors",
-                  isActive(currentPath, item.match)
-                    ? "bg-primary/10 font-semibold text-primary"
-                    : "text-muted-foreground hover:bg-muted hover:text-foreground"
-                )}
-              >
-                {item.label}
-              </Link>
+                item={item}
+                currentPath={currentPath}
+              />
             ))}
           </nav>
 
@@ -105,26 +132,14 @@ export function SiteShell({ children, currentPath, user }: SiteShellProps) {
         className="fixed inset-x-0 bottom-4 z-40 px-4 lg:hidden"
       >
         <div className="nav-pill mx-auto grid w-[min(420px,100%)] grid-cols-4 rounded-full p-2">
-          {navigation.map((item) => {
-            const Icon = item.icon;
-            const active = isActive(currentPath, item.match);
-            return (
-              <Link
-                key={item.href}
-                href={item.href}
-                aria-current={active ? "page" : undefined}
-                className={cn(
-                  "flex min-h-10 items-center justify-center gap-1.5 rounded-full px-3 text-[0.78rem] font-semibold transition-colors",
-                  active
-                    ? "bg-primary text-primary-foreground"
-                    : "text-white/75 hover:text-white"
-                )}
-              >
-                <Icon className="h-4 w-4" />
-                <span className={active ? "" : "sr-only"}>{item.label}</span>
-              </Link>
-            );
-          })}
+          {navigation.map((item) => (
+            <NavigationLink
+              key={item.href}
+              item={item}
+              currentPath={currentPath}
+              compact
+            />
+          ))}
         </div>
       </nav>
 

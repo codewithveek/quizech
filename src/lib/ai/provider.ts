@@ -129,64 +129,63 @@ function normalizeBatch(
   });
 }
 
+function resolveModel(mode: "question" | "hint") {
+  const questionModel =
+    env.AI_PROVIDER === "openrouter" && env.isOpenRouterConfigured
+      ? openrouter("@preset/quizy")
+      : env.AI_PROVIDER === "claude" && env.isAnthropicConfigured
+      ? anthropic("claude-sonnet-4-20250514")
+      : env.AI_PROVIDER === "openai" && env.isOpenAIConfigured
+      ? openai("gpt-4o")
+      : env.isOpenRouterConfigured
+      ? openrouter("@preset/quizy")
+      : env.isAnthropicConfigured
+      ? anthropic("claude-sonnet-4-20250514")
+      : env.isOpenAIConfigured
+      ? openai("gpt-4o")
+      : null;
+
+  if (mode === "question") {
+    return questionModel;
+  }
+
+  return env.AI_PROVIDER === "openrouter" && env.isOpenRouterConfigured
+    ? openrouter("@preset/quizy-mini")
+    : env.AI_PROVIDER === "claude" && env.isAnthropicConfigured
+    ? anthropic("claude-sonnet-4-20250514")
+    : env.AI_PROVIDER === "openai" && env.isOpenAIConfigured
+    ? openai("gpt-4o-mini")
+    : env.isOpenRouterConfigured
+    ? openrouter("@preset/quizy-mini")
+    : env.isOpenAIConfigured
+    ? openai("gpt-4o-mini")
+    : env.isAnthropicConfigured
+    ? anthropic("claude-sonnet-4-20250514")
+    : null;
+}
+
 function getQuestionModel() {
-  if (env.AI_PROVIDER === "openrouter" && env.isOpenRouterConfigured) {
-    return openrouter("@preset/quizy");
+  const model = resolveModel("question");
+
+  if (!model) {
+    throw new ServiceUnavailableError(
+      "No AI provider is configured. Set OPENROUTER_API_KEY, ANTHROPIC_API_KEY, or OPENAI_API_KEY."
+    );
   }
 
-  if (env.AI_PROVIDER === "claude" && env.isAnthropicConfigured) {
-    return anthropic("claude-sonnet-4-20250514");
-  }
-
-  if (env.AI_PROVIDER === "openai" && env.isOpenAIConfigured) {
-    return openai("gpt-4o");
-  }
-
-  if (env.isOpenRouterConfigured) {
-    return openrouter("@preset/quizy");
-  }
-
-  if (env.isAnthropicConfigured) {
-    return anthropic("claude-sonnet-4-20250514");
-  }
-
-  if (env.isOpenAIConfigured) {
-    return openai("gpt-4o");
-  }
-
-  throw new ServiceUnavailableError(
-    "No AI provider is configured. Set OPENROUTER_API_KEY, ANTHROPIC_API_KEY, or OPENAI_API_KEY."
-  );
+  return model;
 }
 
 function getHintModel() {
-  if (env.AI_PROVIDER === "openrouter" && env.isOpenRouterConfigured) {
-    return openrouter("@preset/quizy-mini");
+  const model = resolveModel("hint");
+
+  if (!model) {
+    throw new ServiceUnavailableError(
+      "No AI provider is configured. Set OPENROUTER_API_KEY, ANTHROPIC_API_KEY, or OPENAI_API_KEY."
+    );
   }
 
-  if (env.AI_PROVIDER === "claude" && env.isAnthropicConfigured) {
-    return anthropic("claude-sonnet-4-20250514");
-  }
-
-  if (env.AI_PROVIDER === "openai" && env.isOpenAIConfigured) {
-    return openai("gpt-4o-mini");
-  }
-
-  if (env.isOpenRouterConfigured) {
-    return openrouter("@preset/quizy-mini");
-  }
-
-  if (env.isOpenAIConfigured) {
-    return openai("gpt-4o-mini");
-  }
-
-  if (env.isAnthropicConfigured) {
-    return anthropic("claude-sonnet-4-20250514");
-  }
-
-  throw new ServiceUnavailableError(
-    "No AI provider is configured. Set OPENROUTER_API_KEY, ANTHROPIC_API_KEY, or OPENAI_API_KEY."
-  );
+  return model;
 }
 
 async function generateStructuredQuestions(
@@ -213,7 +212,7 @@ async function generateStructuredQuestions(
 
     return output;
   } catch (error) {
-    console.log(error);
+    console.error("Structured question generation failed.", error);
 
     throw new ServiceUnavailableError(
       "Structured question generation failed.",
