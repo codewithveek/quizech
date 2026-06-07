@@ -107,9 +107,9 @@ export function QuizSessionPanel({
               key={item.segmentNumber}
               className={cn(
                 "h-1.5 flex-1 rounded-full transition-colors",
-                {"bg-secondary": item.isCurrent},
-                 {"bg-secondary/70":item.isComplete && !item.isCurrent},
-                   "bg-white/40"
+                { "bg-secondary": item.isCurrent },
+                { "bg-secondary/70": item.isComplete && !item.isCurrent },
+                "bg-white/40"
               )}
             />
           ))}
@@ -238,7 +238,7 @@ export function QuizSessionPanel({
           <div className="flex min-h-64 flex-col items-center justify-center rounded-3xl border border-border bg-muted px-6 py-10 text-center">
             <LoaderCircle className="h-10 w-10 animate-spin text-primary" />
             <p className="mt-3 text-sm font-medium text-muted-foreground">
-              Loading next question...
+              Loading question...
             </p>
           </div>
         )}

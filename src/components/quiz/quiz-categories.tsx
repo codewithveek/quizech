@@ -17,26 +17,7 @@ export const QuizCategories = () => {
     : sizes.isTablet
     ? 3.25
     : 4.25;
-  const {
-    alphabetLetter,
-    category,
-    currentQuestionNumber,
-    handleAnswer,
-    handleLifeline,
-    handleStart,
-    mode,
-    needsAlphabet,
-    needsCategory,
-    progressItems,
-    resetRound,
-    selectedOption,
-    setAlphabetLetter,
-    setCategory,
-    setMode,
-    setSelectedOption,
-    showSetup,
-    state,
-  } = useQuizSession();
+  const { setCategory } = useQuizSession();
   return (
     <div className="px-4">
       <Swiper
@@ -65,7 +46,7 @@ export const QuizCategories = () => {
                   {category.label}
                 </span>
               </div>
-              <div className="absolute w-full inset-x-0 bottom-0 h-2/3 overflow-hidden rounded-b-3xl">
+              <div className="absolute w-full inset-x-0 bottom-0 h-1/2 overflow-hidden rounded-b-3xl">
                 <div className="absolute size-full rounded-4xl bg-white/40 -bottom-10 -right-5"></div>
               </div>
               <div className="z-10 bg-white rounded-full px-2 py-2 absolute -bottom-6 left-1/2 -translate-x-1/2">

@@ -1,5 +1,5 @@
 ﻿import Link from "next/link";
-import { CATEGORY_OPTIONS, GAME_MODE_LABELS } from "@/config/game";
+import { CATEGORY_OPTIONS } from "@/config/game";
 import { SiteShell } from "@/components/layout/site-shell";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -12,6 +12,7 @@ import {
 import { Swiper, SwiperSlide } from "swiper/react";
 import { Pagination, A11y } from "swiper/modules";
 import { QuizCategories } from "@/components/quiz/quiz-categories";
+import { QuizModes } from "@/components/quiz/quiz-modes";
 
 export default async function HomePage() {
   const [session, leaderboardSnapshot] = await Promise.all([
@@ -26,7 +27,6 @@ export default async function HomePage() {
   ]);
 
   const featuredCategories = CATEGORY_OPTIONS.slice(0, 6);
-  const modeEntries = Object.entries(GAME_MODE_LABELS) as [string, string][];
 
   return (
     <SiteShell currentPath="/" user={session?.user ?? null}>
@@ -65,23 +65,9 @@ export default async function HomePage() {
         <p className="section-kicker">Categories</p>
         <QuizCategories />
       </section>
-      {/* Mode strip */}
       <section className="mt-7 px-4 py-5">
         <p className="section-kicker">Game modes</p>
-        <div className="mt-3 flex flex-wrap gap-2">
-          {modeEntries.map(([value, label], i) => (
-            <Link
-              key={value}
-              href="/quiz"
-              className="flex items-center gap-2.5 rounded-full border border-border bg-card px-5 py-2.5 text-sm font-semibold text-foreground transition-all hover:border-primary/50 hover:bg-primary/8 hover:text-primary"
-            >
-              <span className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-muted text-[0.65rem] font-bold text-muted-foreground">
-                {i + 1}
-              </span>
-              {label}
-            </Link>
-          ))}
-        </div>
+        <QuizModes />
       </section>
     </SiteShell>
   );
