@@ -130,54 +130,29 @@ function normalizeBatch(
 }
 
 function resolveModel(mode: "question" | "hint") {
-  const questionModel =
-    env.AI_PROVIDER === "openrouter" && env.isOpenRouterConfigured
-      ? openrouter("@preset/quizy")
-      : env.AI_PROVIDER === "claude" && env.isAnthropicConfigured
-      ? anthropic("claude-sonnet-4-20250514")
-      : env.AI_PROVIDER === "openai" && env.isOpenAIConfigured
-      ? openai("gpt-4o")
-      : env.isOpenRouterConfigured
-      ? openrouter("@preset/quizy")
-      : env.isAnthropicConfigured
-      ? anthropic("claude-sonnet-4-20250514")
-      : env.isOpenAIConfigured
-      ? openai("gpt-4o")
-      : null;
+  const MODEL_NAMES = {
+    question: { openrouter: "@preset/quizy", claude: "claude-sonnet-4-20250514", openai: "gpt-4o" },
+    hint: { openrouter: "@preset/quizy-mini", claude: "claude-sonnet-4-20250514", openai: "gpt-4o-mini" },
+  } as const;
 
-  if (mode === "question") {
-    return questionModel;
+  const providerConfigs: Array<{ check: boolean; provider: () => ReturnType<typeof openrouter | typeof anthropic | typeof openai> }> = [
+    { check: env.AI_PROVIDER === "openrouter" && env.isOpenRouterConfigured, provider: () => openrouter(MODEL_NAMES[mode].openrouter) },
+    { check: env.AI_PROVIDER === "claude" && env.isAnthropicConfigured, provider: () => anthropic(MODEL_NAMES[mode].claude) },
+    { check: env.AI_PROVIDER === "openai" && env.isOpenAIConfigured, provider: () => openai(MODEL_NAMES[mode].openai) },
+    { check: env.isOpenRouterConfigured, provider: () => openrouter(MODEL_NAMES[mode].openrouter) },
+    { check: env.isOpenAIConfigured, provider: () => openai(MODEL_NAMES[mode].openai) },
+    { check: env.isAnthropicConfigured, provider: () => anthropic(MODEL_NAMES[mode].claude) },
+  ];
+
+  for (const config of providerConfigs) {
+    if (config.check) return config.provider();
   }
 
-  return env.AI_PROVIDER === "openrouter" && env.isOpenRouterConfigured
-    ? openrouter("@preset/quizy-mini")
-    : env.AI_PROVIDER === "claude" && env.isAnthropicConfigured
-    ? anthropic("claude-sonnet-4-20250514")
-    : env.AI_PROVIDER === "openai" && env.isOpenAIConfigured
-    ? openai("gpt-4o-mini")
-    : env.isOpenRouterConfigured
-    ? openrouter("@preset/quizy-mini")
-    : env.isOpenAIConfigured
-    ? openai("gpt-4o-mini")
-    : env.isAnthropicConfigured
-    ? anthropic("claude-sonnet-4-20250514")
-    : null;
+  return null;
 }
 
-function getQuestionModel() {
-  const model = resolveModel("question");
-
-  if (!model) {
-    throw new ServiceUnavailableError(
-      "No AI provider is configured. Set OPENROUTER_API_KEY, ANTHROPIC_API_KEY, or OPENAI_API_KEY."
-    );
-  }
-
-  return model;
-}
-
-function getHintModel() {
-  const model = resolveModel("hint");
+function resolveModelOrThrow(mode: "question" | "hint") {
+  const model = resolveModel(mode);
 
   if (!model) {
     throw new ServiceUnavailableError(
@@ -194,7 +169,7 @@ async function generateStructuredQuestions(
 ): Promise<QuestionPromptResult[]> {
   try {
     const { output } = await generateText({
-      model: getQuestionModel(),
+      model: resolveModelOrThrow("question"),
       system: systemPrompt,
       prompt: userPrompt,
       temperature: 0.6,
@@ -238,7 +213,7 @@ export async function generateHint(questionText: string): Promise<string> {
   }
 
   const { text } = await generateText({
-    model: getHintModel(),
+    model: resolveModelOrThrow("hint"),
     system: getHintSystemPrompt(),
     prompt: `Question: ${questionText.trim()}`,
     temperature: 0.5,

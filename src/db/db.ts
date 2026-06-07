@@ -29,8 +29,3 @@ export function getDb(): Database | null {
 
   return dbInstance;
 }
-
-export function getDbPool(): mysql.Pool | null {
-  getDb();
-  return poolInstance;
-}

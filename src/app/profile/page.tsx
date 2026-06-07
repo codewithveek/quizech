@@ -1,6 +1,6 @@
 import { getServerSession } from "@/lib/api/auth";
 import { getFrontendFlags } from "@/lib/frontend-flags";
-import { getProfileStats } from "@/lib/api/profile";
+import { emptyProfileStats, getProfileStats } from "@/lib/api/profile";
 import { ProfileSettingsSurface } from "@/components/profile/profile-settings-surface";
 
 export default async function ProfilePage() {
@@ -11,14 +11,7 @@ export default async function ProfilePage() {
 
   const stats = session?.user
     ? await getProfileStats(session.user.id)
-    : {
-        totalQuizzes: 0,
-        winStreak: 0,
-        highScore: 0,
-        highScoreScore: 0,
-        highScoreMode: null,
-        recent: [],
-      };
+    : emptyProfileStats();
 
   return (
     <ProfileSettingsSurface

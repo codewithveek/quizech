@@ -1,4 +1,5 @@
 import type { z } from "zod";
+import { NextResponse } from "next/server";
 import { AppError, BadRequestError } from "./errors";
 
 export async function parseJsonBody<TSchema extends z.ZodTypeAny>(
@@ -43,5 +44,21 @@ export function toErrorResponse(error: unknown) {
       code: "internal_server_error",
       message: "An unexpected error occurred.",
     },
+  };
+}
+
+type RouteHandler<T = unknown> = (
+  request: Request,
+  context: T
+) => Promise<Response>;
+
+export function withErrorHandler<T>(handler: RouteHandler<T>): RouteHandler<T> {
+  return async (request: Request, context: T) => {
+    try {
+      return await handler(request, context);
+    } catch (error) {
+      const { payload, statusCode } = toErrorResponse(error);
+      return NextResponse.json(payload, { status: statusCode });
+    }
   };
 }

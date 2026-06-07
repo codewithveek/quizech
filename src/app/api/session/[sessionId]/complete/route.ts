@@ -2,7 +2,7 @@ import { z } from "zod";
 import { NextResponse } from "next/server";
 import { SessionService } from "@/services/session.service";
 import { getRequestUser } from "@/lib/request-auth";
-import { parseJsonBody, toErrorResponse } from "@/lib/http";
+import { parseJsonBody, withErrorHandler } from "@/lib/http";
 
 const sessionService = new SessionService();
 
@@ -11,19 +11,14 @@ const completeSessionSchema = z.object({
   questionsAnswered: z.number().int().nonnegative(),
 });
 
-export async function POST(
+export const POST = withErrorHandler(async (
   request: Request,
   { params }: { params: Promise<{ sessionId: string }> }
-) {
-  try {
-    const { sessionId } = await params;
-    const input = await parseJsonBody(request, completeSessionSchema);
-    const user = await getRequestUser(request);
+) => {
+  const { sessionId } = await params;
+  const input = await parseJsonBody(request, completeSessionSchema);
+  const user = await getRequestUser(request);
 
-    const result = await sessionService.completeSession(sessionId, input, user);
-    return NextResponse.json(result);
-  } catch (error) {
-    const { payload, statusCode } = toErrorResponse(error);
-    return NextResponse.json(payload, { status: statusCode });
-  }
-}
+  const result = await sessionService.completeSession(sessionId, input, user);
+  return NextResponse.json(result);
+});

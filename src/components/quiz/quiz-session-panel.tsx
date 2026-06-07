@@ -106,12 +106,10 @@ export function QuizSessionPanel({
             <span
               key={item.segmentNumber}
               className={cn(
-                "h-2 flex-1 rounded-full transition-colors",
-                item.isCurrent
-                  ? "bg-secondary"
-                  : item.isComplete
-                  ? "bg-secondary/70"
-                  : "bg-white/40"
+                "h-1.5 flex-1 rounded-full transition-colors",
+                {"bg-secondary": item.isCurrent},
+                 {"bg-secondary/70":item.isComplete && !item.isCurrent},
+                   "bg-white/40"
               )}
             />
           ))}

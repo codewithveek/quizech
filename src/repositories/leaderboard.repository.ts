@@ -1,24 +1,23 @@
 import { desc, eq, gte, sql } from "drizzle-orm";
 import { getDb } from "../db/db";
 import { leaderboard, users } from "../db/schema";
+import { ServiceUnavailableError } from "../lib/errors";
 import type { NewLeaderboardRow } from "../db/schema/leaderboard";
+
+function requireDb() {
+  const db = getDb();
+  if (!db) throw new ServiceUnavailableError("Database is not configured.");
+  return db;
+}
 
 export class LeaderboardRepository {
   static async create(data: NewLeaderboardRow): Promise<void> {
-    const db = getDb();
-    if (!db) {
-      return;
-    }
-
+    const db = requireDb();
     await db.insert(leaderboard).values(data);
   }
 
   static async getAllTime(limit = 20) {
-    const db = getDb();
-    if (!db) {
-      return [];
-    }
-
+    const db = requireDb();
     return db
       .select({
         userId: users.id,
@@ -35,11 +34,7 @@ export class LeaderboardRepository {
   }
 
   static async getDaily(limit = 20) {
-    const db = getDb();
-    if (!db) {
-      return [];
-    }
-
+    const db = requireDb();
     const startOfDay = new Date();
     startOfDay.setHours(0, 0, 0, 0);
 
@@ -60,11 +55,7 @@ export class LeaderboardRepository {
   }
 
   static async getRank(score: number): Promise<number | null> {
-    const db = getDb();
-    if (!db) {
-      return null;
-    }
-
+    const db = requireDb();
     const [result] = await db
       .select({ count: sql<number>`count(*)` })
       .from(leaderboard)

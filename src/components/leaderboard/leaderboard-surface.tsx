@@ -2,26 +2,19 @@
 
 import { useMemo, useState } from "react";
 import { Sparkles } from "lucide-react";
-import { cn } from "@/lib/utils";
+import { cn, isWithinDays } from "@/lib/utils";
 import {
   LeaderAvatar,
   SparkleMotif,
 } from "@/components/illustrations/quiz-illustrations";
 import type { LeaderboardEntry } from "@/types";
 
-type LeaderboardPeriod = "today" | "weekly" | "monthly";
+type LeaderboardPeriod = "today" | "monthly";
 
 const PERIODS: { id: LeaderboardPeriod; label: string }[] = [
   { id: "today", label: "Today" },
-  { id: "weekly", label: "Weekly" },
   { id: "monthly", label: "Monthly" },
 ];
-
-const PERIOD_WINDOW_DAYS: Record<LeaderboardPeriod, number | null> = {
-  today: 1,
-  weekly: 7,
-  monthly: 30,
-};
 
 const PODIUM_AVATARS = [
   { bg: "#FDBA74", hair: "#1F2937", shirt: "#22C55E" },
@@ -29,35 +22,13 @@ const PODIUM_AVATARS = [
   { bg: "#FCA5A5", hair: "#92400E", shirt: "#A855F7" },
 ];
 
-function isWithinDays(value: Date | string | null | undefined, days: number) {
-  if (!value) {
-    return false;
-  }
-  const date = value instanceof Date ? value : new Date(value);
-  if (Number.isNaN(date.getTime())) {
-    return false;
-  }
-  const cutoff = Date.now() - days * 24 * 60 * 60 * 1000;
-  return date.getTime() >= cutoff;
-}
-
 function filterByPeriod(
   entries: LeaderboardEntry[],
   period: LeaderboardPeriod
 ): LeaderboardEntry[] {
-  if (period === "weekly") {
-    // The current backend does not separate weekly. Return all-time top as a
-    // safe visual fallback so the tab is never empty when there is data.
-    return [...entries].sort((a, b) => b.score - a.score).slice(0, 20);
-  }
-  if (period === "monthly") {
-    return entries
-      .filter((entry) => isWithinDays(entry.createdAt, 30))
-      .sort((a, b) => b.score - a.score)
-      .slice(0, 20);
-  }
+  const days = period === "today" ? 1 : 30;
   return entries
-    .filter((entry) => isWithinDays(entry.createdAt, 1))
+    .filter((entry) => isWithinDays(entry.createdAt, days))
     .sort((a, b) => b.score - a.score)
     .slice(0, 20);
 }
@@ -183,30 +154,16 @@ export function LeaderboardSurface({
   const rest = rows.slice(3);
 
   // Reorder podium so middle (winner) appears tallest in the centre.
+  const [first, second, third] = topThree;
   const podiumOrder: Array<{
     place: 1 | 2 | 3;
     entry: LeaderboardEntry | null;
     avatarIndex: number;
     isWinner: boolean;
   }> = [
-    {
-      place: 2,
-      entry: topThree[0] ?? null,
-      avatarIndex: 0,
-      isWinner: false,
-    },
-    {
-      place: 1,
-      entry: topThree[1] ?? null,
-      avatarIndex: 1,
-      isWinner: true,
-    },
-    {
-      place: 3,
-      entry: topThree[2] ?? null,
-      avatarIndex: 2,
-      isWinner: false,
-    },
+    { place: 2, entry: second ?? null, avatarIndex: 0, isWinner: false },
+    { place: 1, entry: first ?? null, avatarIndex: 1, isWinner: true },
+    { place: 3, entry: third ?? null, avatarIndex: 2, isWinner: false },
   ];
 
   return (
@@ -214,8 +171,7 @@ export function LeaderboardSurface({
       <header className="text-center">
         <h1 className="font-heading text-3xl text-foreground">Leaderboard</h1>
         <p className="mt-1 text-sm text-muted-foreground">
-          Top players this{" "}
-          {period === "today" ? "day" : period === "weekly" ? "week" : "month"}.
+          Top players this {period === "today" ? "day" : "month"}.
         </p>
       </header>
 

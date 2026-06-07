@@ -69,7 +69,7 @@ function getTrustedOrigins() {
   return Array.from(new Set(origins));
 }
 
-function buildAuth() {
+function createAuthInstance() {
   const db = getDb();
 
   if (!db || !env.BETTER_AUTH_SECRET) {
@@ -168,16 +168,16 @@ function buildAuth() {
   });
 }
 
-type AuthInstance = Exclude<ReturnType<typeof buildAuth>, null>;
+type AuthInstance = Exclude<ReturnType<typeof createAuthInstance>, null>;
 
 let authInstance: AuthInstance | null | undefined;
 
-export function getAuth() {
+export function getOrCreateAuth() {
   if (authInstance !== undefined) {
     return authInstance;
   }
 
-  authInstance = buildAuth();
+  authInstance = createAuthInstance();
   return authInstance;
 }
 
@@ -185,7 +185,7 @@ export async function getAuthSession(headers: Headers): Promise<{
   session: AuthenticatedSession;
   user: AuthenticatedUser;
 } | null> {
-  const auth = getAuth();
+  const auth = getOrCreateAuth();
 
   if (!auth) {
     return null;

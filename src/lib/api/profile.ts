@@ -1,5 +1,6 @@
 import type { LeaderboardEntry } from "@/types";
 import { apiFetch } from "./fetcher";
+import { isWithinDays } from "@/lib/utils";
 
 export interface ProfileStats {
   totalQuizzes: number;
@@ -20,19 +21,7 @@ const EMPTY_STATS: ProfileStats = {
 };
 
 export function emptyProfileStats(): ProfileStats {
-  return { ...EMPTY_STATS, recent: [] };
-}
-
-function isWithinLastDays(value: Date | string | null, days: number) {
-  if (!value) {
-    return false;
-  }
-  const date = value instanceof Date ? value : new Date(value);
-  if (Number.isNaN(date.getTime())) {
-    return false;
-  }
-  const cutoff = Date.now() - days * 24 * 60 * 60 * 1000;
-  return date.getTime() >= cutoff;
+  return { ...EMPTY_STATS };
 }
 
 export async function getProfileStats(userId: string): Promise<ProfileStats> {
@@ -47,7 +36,7 @@ export async function getProfileStats(userId: string): Promise<ProfileStats> {
     );
     const userMonthly = snapshot.allTime.filter(
       (entry) =>
-        entry.userId === userId && isWithinLastDays(entry.createdAt, 30)
+        entry.userId === userId && isWithinDays(entry.createdAt, 30)
     );
 
     const top = [...userEntries].sort((a, b) => b.score - a.score)[0];

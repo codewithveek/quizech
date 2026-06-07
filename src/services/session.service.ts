@@ -24,24 +24,30 @@ function normalizeValue(value: string) {
   return value.trim().toLocaleLowerCase();
 }
 
+const POINTS_TIER_FAST = 400;
+const POINTS_TIER_MEDIUM = 250;
+const POINTS_TIER_SLOW = 125;
+const SPEED_MODE_MULTIPLIER = 1.35;
+const TIME_THIRD_COUNT = 3;
+
 function calculatePoints(
   mode: SessionStartInput["mode"],
   timeTakenMs: number
 ): number {
   const timeLimitMs = MODE_TIME_LIMITS[mode] * 1000;
   const clampedTime = Math.min(Math.max(timeTakenMs, 0), timeLimitMs);
-  const firstBoundary = timeLimitMs / 3;
-  const secondBoundary = (timeLimitMs / 3) * 2;
+  const firstBoundary = timeLimitMs / TIME_THIRD_COUNT;
+  const secondBoundary = (timeLimitMs / TIME_THIRD_COUNT) * 2;
 
   let points =
     clampedTime <= firstBoundary
-      ? 400
+      ? POINTS_TIER_FAST
       : clampedTime <= secondBoundary
-      ? 250
-      : 125;
+      ? POINTS_TIER_MEDIUM
+      : POINTS_TIER_SLOW;
 
   if (mode === "speed") {
-    points = Math.round(points * 1.35);
+    points = Math.round(points * SPEED_MODE_MULTIPLIER);
   }
 
   return points;
@@ -81,7 +87,7 @@ function assertStartInput(input: SessionStartInput): void {
   }
 }
 
-function getCurrentQuestion(snapshot: {
+function getCurrentQuestionOrThrow(snapshot: {
   meta: CachedSessionMeta;
   questions: GeneratedQuestion[];
 }) {
@@ -180,7 +186,7 @@ export class SessionService {
       throw new NotFoundError("Session was not found or has expired.");
     }
 
-    const question = getCurrentQuestion(snapshot);
+    const question = getCurrentQuestionOrThrow(snapshot);
     const isCorrect =
       normalizeValue(input.selectedOption) === normalizeValue(question.answer);
     const pointsEarned = isCorrect
@@ -259,7 +265,7 @@ export class SessionService {
       );
     }
 
-    const question = getCurrentQuestion(snapshot);
+    const question = getCurrentQuestionOrThrow(snapshot);
     const hint = await generateHint(question.question);
 
     const updated = await updateCachedSession(sessionId, (current) => ({

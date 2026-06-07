@@ -1,8 +1,8 @@
 import { NextResponse } from "next/server";
 import { toNextJsHandler } from "better-auth/next-js";
-import { getAuth } from "@/lib/auth";
+import { getOrCreateAuth } from "@/lib/auth";
 
-const auth = getAuth();
+const auth = getOrCreateAuth();
 
 async function unavailableAuthHandler(request: Request) {
   const requestPath = new URL(request.url).pathname;
