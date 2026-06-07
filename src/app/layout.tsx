@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import { Instrument_Sans, Space_Grotesk } from "next/font/google";
+import { Instrument_Sans, Space_Grotesk, Fauna_One } from "next/font/google";
+import "swiper/css/bundle";
 import "./globals.css";
 
 const bodyFont = Instrument_Sans({
@@ -7,8 +8,9 @@ const bodyFont = Instrument_Sans({
   variable: "--font-body",
 });
 
-const displayFont = Space_Grotesk({
+const displayFont = Fauna_One({
   subsets: ["latin"],
+  weight: "400",
   variable: "--font-display",
 });
 

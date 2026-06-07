@@ -2,13 +2,13 @@
 
 :root {
   color-scheme: light;
-  --background: oklch(0.98 0.014 78);
-  --foreground: oklch(0.18 0.03 45);
+  --background: oklch(100% 0.00011 271.152);
+  --foreground: oklch(0% 0 0);
   --card: oklch(0.995 0.004 80);
   --card-foreground: oklch(0.18 0.03 45);
   --popover: oklch(0.995 0.004 80);
   --popover-foreground: oklch(0.18 0.03 45);
-  --primary: oklch(0.62 0.185 36);
+  --primary: oklch(61.869% 0.18501 35.978);
   --primary-foreground: oklch(0.99 0.003 80);
   --secondary: oklch(0.8 0.14 75);
   --secondary-foreground: oklch(0.22 0.04 58);
@@ -81,6 +81,25 @@
 }
 
 @layer components {
+  .swiper-pagination {
+    bottom: -2px !important;
+  }
+  .swiper-pagination-bullet {
+    height: 5px !important;
+    width: 12px !important;
+    background: black !important;
+    opacity: 0.9 !important;
+    border-radius: 9999px !important;
+    transition: width 150ms ease-out;
+  }
+  .swiper-pagination-bullet-active {
+    background: var(--primary) !important;
+    height: 5px !important;
+    width: 30px !important;
+    border-radius: 9999px !important;
+    transition: width 150ms ease-out;
+    opacity: 1 !important;
+  }
   .app-shell {
     position: relative;
     min-height: 100vh;
@@ -148,7 +167,7 @@
   }
 
   .nav-pill {
-    background: oklch(0.18 0.03 45);
+    background: black;
     box-shadow: 0 14px 32px oklch(0.18 0.03 45 / 0.22);
   }
 

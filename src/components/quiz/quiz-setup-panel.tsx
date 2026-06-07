@@ -1,11 +1,14 @@
 "use client";
 
 import type { SubmitEvent } from "react";
-import { ArrowRight, Trophy } from "lucide-react";
+import { ArrowRight, PlayIcon, Trophy } from "lucide-react";
 import Link from "next/link";
 import { CATEGORY_OPTIONS, GAME_MODE_LABELS } from "@/config/game";
 import type { CategorySlug, SessionMode } from "@/types";
 import { cn } from "@/lib/utils";
+import { Button } from "../ui/button";
+import { Swiper, SwiperSlide } from "swiper/react";
+import { Pagination, A11y } from "swiper/modules";
 
 interface QuizSetupPanelProps {
   mode: SessionMode;
@@ -40,102 +43,46 @@ export function QuizSetupPanel({
   ][];
 
   return (
-    <section className="overflow-hidden rounded-4xl border border-border bg-card shadow-[0_18px_40px_oklch(0.22_0.04_50/0.10)]">
-      <div className="relative overflow-hidden bg-primary px-6 py-7 text-primary-foreground">
-        <span className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 py-1 text-[0.7rem] font-semibold uppercase tracking-[0.18em] text-white/85">
-          <span className="h-3.5 w-3.5 rounded-full bg-white/20" />
-          New round
-        </span>
-        <h1 className="display-copy mt-3 text-3xl text-white sm:text-4xl">
-          Pick a topic. Play. Win.
-        </h1>
-        <p className="mt-2 max-w-md text-sm leading-6 text-white/85">
-          Seven questions per round. Faster answers earn more points.
-        </p>
-      </div>
-
-      <form
-        className="grid gap-7 px-5 py-6 sm:px-7 sm:py-7"
-        onSubmit={onSubmit}
+    <section className="">
+      <Swiper
+        modules={[Pagination, A11y]}
+        spaceBetween={25}
+        slidesPerView={1.25}
+        centeredSlides
+        pagination={{
+          clickable: true,
+          bulletClass: "swiper-pagination-bullet",
+          bulletActiveClass: "swiper-pagination-bullet-active",
+        }}
+        onSwiper={(swiper) => console.log(swiper)}
+        onSlideChange={() => console.log("slide change")}
+        className="py-8! "
       >
-        <fieldset className="grid gap-3">
-          <legend className="section-kicker">Game mode</legend>
-          <div className="grid gap-3 sm:grid-cols-2">
-            {modeEntries.map(([value, label]) => (
-              <button
-                key={value}
-                aria-pressed={mode === value}
-                className={cn(
-                  "rounded-2xl border-2 border-border bg-card px-4 py-3.5 text-left text-sm font-semibold text-foreground transition-all",
-                  mode === value &&
-                    "border-primary bg-primary/8 shadow-[0_10px_24px_oklch(0.62_0.185_36/0.18)]"
-                )}
-                type="button"
-                onClick={() => onModeChange(value)}
-              >
-                {label}
-              </button>
-            ))}
-          </div>
-        </fieldset>
-
-        {needsCategory ? (
-          <fieldset className="grid gap-3">
-            <legend className="section-kicker">Category</legend>
-            <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-              {CATEGORY_OPTIONS.map((option) => (
-                <button
-                  key={option.slug}
-                  aria-pressed={category === option.slug}
-                  className={cn(
-                    "rounded-2xl border-2 border-border bg-card px-4 py-3.5 text-left text-sm font-semibold text-foreground transition-all",
-                    category === option.slug &&
-                      "border-primary bg-primary/8 shadow-[0_10px_24px_oklch(0.62_0.185_36/0.18)]"
-                  )}
+        {modeEntries.map(([value, label]) => (
+          <SwiperSlide key={value} className="py-2">
+            <div
+              aria-pressed={mode === value}
+              className={cn(
+                "relative flex flex-col rounded-3xl shrink-0 bg-primary text-white h-58 md:h-64 text-center text-sm transition-all px-2"
+              )}
+              onClick={() => onModeChange(value)}
+            >
+              <div className="flex-1 py-5">
+                <span className="font-medium text-lg leading-6">{label}</span>
+              </div>
+              <div className="z-10 bg-white rounded-full px-2 py-2 absolute -bottom-6 left-1/2 -translate-x-1/2">
+                <Button
                   type="button"
-                  onClick={() => onCategoryChange(option.slug)}
+                  size={"sm"}
+                  className="rounded-full px-4!"
                 >
-                  {option.label}
-                </button>
-              ))}
+                  <PlayIcon className="size-4" fill="white" /> Play
+                </Button>
+              </div>
             </div>
-          </fieldset>
-        ) : null}
-
-        {needsAlphabet ? (
-          <label className="grid max-w-xs gap-2 text-sm">
-            <span className="section-kicker">Letter</span>
-            <input
-              className="rounded-full border-2 border-border bg-card px-4 py-3 text-lg font-semibold uppercase text-foreground outline-none transition-colors focus:border-primary"
-              maxLength={1}
-              placeholder="H"
-              value={alphabetLetter}
-              onChange={(event) => onAlphabetChange(event.target.value)}
-            />
-          </label>
-        ) : null}
-
-        <div className="flex flex-wrap items-center gap-3">
-          <button
-            disabled={busy}
-            type="submit"
-            className="inline-flex h-12 items-center justify-center gap-2 rounded-full bg-primary px-6 text-sm font-semibold text-primary-foreground shadow-[0_8px_24px_oklch(0.62_0.185_36/0.32)] transition-colors hover:bg-primary/90 disabled:pointer-events-none disabled:opacity-60"
-          >
-            {busy ? "Starting..." : "Start round"}
-            <ArrowRight className="h-4 w-4" />
-          </button>
-          <Link
-            href="/leaderboard"
-            className="inline-flex h-12 items-center justify-center gap-2 rounded-full border-2 border-border bg-card px-5 text-sm font-semibold text-foreground transition-colors hover:border-primary/50 hover:text-primary"
-          >
-            <Trophy className="h-4 w-4" />
-            See rankings
-          </Link>
-          {error ? (
-            <p className="text-sm font-medium text-destructive">{error}</p>
-          ) : null}
-        </div>
-      </form>
+          </SwiperSlide>
+        ))}
+      </Swiper>
     </section>
   );
 }

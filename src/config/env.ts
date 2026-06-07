@@ -1,22 +1,4 @@
-import { existsSync } from "node:fs";
-import { basename, relative, resolve } from "node:path";
-import dotenv from "dotenv";
 import { z } from "zod";
-
-const envFileCandidates = [
-  resolve(process.cwd(), ".env"),
-  resolve(process.cwd(), "src/.env"),
-];
-const loadedEnvFiles = envFileCandidates.flatMap((envFilePath) => {
-  if (!existsSync(envFilePath)) {
-    return [];
-  }
-
-  dotenv.config({ path: envFilePath, override: true });
-
-  const relativePath = relative(process.cwd(), envFilePath);
-  return [relativePath.length > 0 ? relativePath : basename(envFilePath)];
-});
 
 const envSchema = z.object({
   NODE_ENV: z
@@ -55,7 +37,6 @@ if (!parsedEnv.success) {
 
 export const env = {
   ...parsedEnv.data,
-  loadedEnvFiles,
   BETTER_AUTH_URL: parsedEnv.data.BETTER_AUTH_URL ?? parsedEnv.data.APP_URL,
   isDatabaseConfigured: Boolean(parsedEnv.data.DATABASE_URL),
   isRedisConfigured: Boolean(

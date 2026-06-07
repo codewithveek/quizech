@@ -6,7 +6,7 @@ export default async function QuizPage() {
   const session = await getServerSession();
 
   return (
-    <SiteShell currentPath="/quiz" user={session?.user ?? null}>
+    <SiteShell currentPath="/quiz" user={session?.user ?? null} hideNavigation>
       <QuizLaunchpad />
     </SiteShell>
   );
