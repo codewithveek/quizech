@@ -36,10 +36,10 @@ export default async function HomePage() {
         <div className="pointer-events-none absolute -bottom-12 left-1/3 h-48 w-48 rounded-full bg-black/10" />
 
         <div className="relative z-10 max-w-2xl">
-          <h1 className="display-copy mt-5 text-5xl text-white sm:text-6xl lg:text-7xl">
+          <h2 className="display-copy mt-5 text-5xl text-white sm:text-6xl lg:text-7xl">
             Pick a Topic,
             <br className="hidden sm:block" /> Play, Win.
-          </h1>
+          </h2>
           <p className="mt-5 max-w-lg text-base leading-relaxed text-white/80 sm:text-lg">
             Timed trivia across categories. Score every run. Climb the ranks.
           </p>
@@ -47,25 +47,26 @@ export default async function HomePage() {
             <Button
               asChild
               size="lg"
-              className="bg-foreground text-background shadow-[0_8px_24px_oklch(0.18_0.03_45/0.28)] hover:bg-foreground/90"
+              className="rounded-full bg-foreground text-background shadow-[0_8px_24px_oklch(0.18_0.03_45/0.28)] hover:bg-foreground/90"
             >
               <Link href="/quiz">Play now</Link>
             </Button>
             <Button
               asChild
               size="lg"
-              className="border border-white/25 bg-white/12 text-white shadow-none hover:bg-white/22"
+              className=" rounded-full border border-white/25 bg-white/12 text-white shadow-none hover:bg-white/22"
             >
               <Link href="/leaderboard">Rankings</Link>
             </Button>
           </div>
         </div>
       </section>
-      <section>
+      <section className="mt-7 px-4 py-5">
+        <p className="section-kicker">Categories</p>
         <QuizCategories />
       </section>
       {/* Mode strip */}
-      <section className="mt-7">
+      <section className="mt-7 px-4 py-5">
         <p className="section-kicker">Game modes</p>
         <div className="mt-3 flex flex-wrap gap-2">
           {modeEntries.map(([value, label], i) => (
